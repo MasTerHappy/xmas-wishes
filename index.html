@@ -91,7 +91,7 @@ h1 span{display:block;color:var(--gold)}
 #sCard .tx{font:600 clamp(26px,4.2vw,58px)/1.35 Mitr,sans-serif;margin:12px 0 18px;white-space:pre-wrap;overflow-wrap:anywhere}
 #sCard .by{font:600 clamp(20px,2.4vw,32px) Mitr,sans-serif;margin:0}
 #show .sf{color:var(--soft);font-size:clamp(15px,1.6vw,20px);margin:0;text-align:center}
-#sx{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.14);color:#fff}
+#sx{position:absolute;top:16px;right:16px;z-index:30;background:rgba(255,255,255,.14);color:#fff}
 #snow{z-index:60}
 #walker{position:absolute;left:0;top:0;width:60px;height:84px;z-index:7;pointer-events:none;overflow:visible}
 #walker[hidden]{display:none}
@@ -244,7 +244,9 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 #sPop .card .to{font-size:.8em}
 #sPop .card .tx{font-size:1.25em;line-height:1.5;margin:.3em 0 .6em}
 #sPop .card .by{font-size:.95em}
-#sPop .card .soct{font-size:.75em;opacity:.85;margin:.4em 0 0}
+#sPop .socl{gap:.5em;margin-top:.6em}
+#sPop .socl a{font-size:.8em;padding:.4em .9em}
+#sPop .socl svg{width:1.1em;height:1.1em}
 #sPop .card .when{font-size:.65em;opacity:.7;margin:.5em 0 0}
 #sPop .px{position:absolute;top:.5em;right:.5em;width:2em;height:2em;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:.9em;cursor:pointer;z-index:1}
 #sTags .tag.t-gold{color:#2a1d05}
@@ -1124,7 +1126,7 @@ function socText(r){const s=r.soc&&typeof r.soc==='object'?r.soc:{};
 function sPopOpen(id,from){
  const r=rows.find(x=>x.id===id);if(!r)return;
  const ic=ICONS[r.icon]?r.icon:'tree',soc=socText(r),p=$('#sPop');
- p.innerHTML=`<article class="card t-${thOf(r)}"><button class="px" type="button" aria-label="ปิด">✕</button>${picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${soc?`<p class="soct">${esc(soc)}</p>`:''}<p class="when">${ago(+r.at||0)}</p></article>`;
+ p.innerHTML=`<article class="card t-${thOf(r)}"><button class="px" type="button" aria-label="ปิด">✕</button>${picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${socLinks(r)}<p class="when">${ago(+r.at||0)}</p></article>`;
  p.hidden=false;swPause=true;sPopFrom=from||null;p.querySelector('.px').focus();
  clearTimeout(sPopT);sPopT=setTimeout(sPopClose,30000); // a projector left alone goes back to the show
 }
@@ -1155,8 +1157,12 @@ async function drawCard(w){
  while(lines.length*fs*1.45>560&&fs>34){fs-=4;g.font=`600 ${fs}px Mitr, sans-serif`;lines=wrap(g,w.msg,820)}
  const lh=fs*1.45,top=500+(560-lines.length*lh)/2+fs;
  lines.forEach((l,i)=>g.fillText(l,540,top+i*lh));
- g.font='400 46px Sarabun, sans-serif';g.fillText('— '+w.name,540,1170);
- g.font='400 28px Sarabun, sans-serif';g.globalAlpha=.7;g.fillText('คริสต์มาส 2026 · ปีใหม่ 2027',540,1240);g.globalAlpha=1;
+ // social handles ("วาปของฉัน"), only ones that pass the same checks as the links
+ const s=w.soc&&typeof w.soc==='object'?w.soc:{},LB={ig:'IG',fb:'FB',tt:'TikTok'};
+ const soc=Object.keys(SOC).filter(k=>typeof s[k]==='string'&&SOC[k].re.test(s[k])).map(k=>LB[k]+' '+(k==='fb'?(s[k].startsWith('profile.php')?'Facebook':s[k]):'@'+s[k])).join('  ·  ');
+ g.font='400 46px Sarabun, sans-serif';g.fillText('— '+w.name,540,soc?1145:1170);
+ if(soc){let f=34;g.font=`600 ${f}px Sarabun, sans-serif`;while(g.measureText(soc).width>900&&f>20){f-=2;g.font=`600 ${f}px Sarabun, sans-serif`}g.fillStyle=t.acc;g.fillText(soc,540,1205);g.fillStyle=t.ink}
+ g.font='400 28px Sarabun, sans-serif';g.globalAlpha=.7;g.fillText('คริสต์มาส 2026 · ปีใหม่ 2027',540,soc?1258:1240);g.globalAlpha=1;
  return c;
 }
 async function openCard(w){
