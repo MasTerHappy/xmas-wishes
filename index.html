@@ -193,14 +193,14 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 /* split projector: tree on the left, the wall of wishes on the right */
 #sWall{display:none}
 @media(min-aspect-ratio:5/4){
- #show{--split:46vw}
+ #show{--split:55vw}
  #show #sTree{left:calc(var(--split)/2);height:min(78vh,calc(var(--split)*1.25))}
  #show p.sf{right:auto;width:var(--split)}
  #show .pdrop.pdrop{--dw:clamp(150px,12.5vw,290px)}
  #show .pdrop.pdrop .bub{font-size:clamp(14px,1.3vw,27px)}
- #sWall{display:flex;flex-direction:column;position:absolute;left:var(--split);right:2.5vw;top:clamp(70px,11vh,120px);bottom:7vh;z-index:3;
+ #sWall{display:flex;flex-direction:column;position:absolute;left:var(--split);right:3vw;top:clamp(84px,13vh,140px);bottom:9vh;z-index:3;
   background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:24px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden;font-size:clamp(13px,1.05vw,22px)}
+  box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden;font-size:clamp(11px,.82vw,17px)}
 }
 #sWall h3{margin:0;padding:.8em 1.1em .5em;font:600 1.15em Mitr,sans-serif;color:#fff;display:flex;align-items:baseline;gap:.6em}
 #sWall h3 small{font:400 .75em Sarabun,sans-serif;opacity:.8}
@@ -210,7 +210,7 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 @media(min-width:1600px){#sWall .sw-set{columns:3}}
 #sWall .card{font-size:1em;padding:1em 1em .85em;margin:0 0 1em;border-radius:16px;box-shadow:0 8px 18px rgba(0,0,0,.28)}
 #sWall .card .ic{width:2em;height:2em;margin:0 auto .3em;display:block}
-#sWall .card .pic{width:calc(100% + 2em);margin:-1em -1em .7em;max-height:13em;border-radius:16px 16px 0 0}
+#sWall .card .pic{width:calc(100% + 2em);margin:-1em -1em .7em;max-height:9em;border-radius:16px 16px 0 0}
 #sWall .card .to{font-size:.8em}
 #sWall .card .tx{font-size:1.05em;margin:.25em 0 .5em}
 #sWall .card .by{font-size:.9em}
@@ -1027,7 +1027,7 @@ function showNext(){
  if(!r){r=all[showIdx%all.length];showIdx++}
  const w=L.clientWidth,h=L.clientHeight,right=showLane++%2===1,split=getComputedStyle($('#sWall')).display!=='none';
  // split screen: keep the parachutes over the tree half, either side of the tree
- const x=split?innerWidth*.46*(right?.8+Math.random()*.03:.17+Math.random()*.03):w*(right?.79+Math.random()*.08:.13+Math.random()*.08);
+ const x=split?$('#sWall').getBoundingClientRect().left*(right?.82+Math.random()*.03:.17+Math.random()*.03):w*(right?.79+Math.random()*.08:.13+Math.random()*.08);
  launch(L,r,{x,end:h*.78,dur:rm?6000:10000,isNew:nw,land:d=>flyToTree(d,r)});
  if(nw&&!rm)setTimeout(()=>burstAt(x,h*.35,40),1800);
  s.textContent=`ทั้งหมด ${rows.length} คำอวยพร · ไฟต้นไม้ ${Math.min(rows.length,GOAL)}/${GOAL}`;
