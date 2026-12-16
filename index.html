@@ -45,16 +45,16 @@ h1 span{display:block;color:var(--gold)}
 #tags.fade .tag{opacity:0}
 #tags.compact .tag i{-webkit-line-clamp:2}
 /* shaped ornaments: the tag takes the shape of the chosen symbol */
-#tags .tag{background:none;border:0;border-radius:0;box-shadow:none;box-sizing:border-box;height:var(--tw,104px);padding:calc(var(--tw,104px)*var(--pt)) calc(var(--tw,104px)*var(--px)) calc(var(--tw,104px)*var(--pb));display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:visible}
-#tags .tag::before{height:calc(14px + var(--hy,0%))}
-#tags .tag::after{top:calc(var(--hy,0%) + 3px);z-index:1}
+:is(#tags,#sTags) .tag{background:none;border:0;border-radius:0;box-shadow:none;box-sizing:border-box;height:var(--tw,104px);padding:calc(var(--tw,104px)*var(--pt)) calc(var(--tw,104px)*var(--px)) calc(var(--tw,104px)*var(--pb));display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:visible}
+:is(#tags,#sTags) .tag::before{height:calc(14px + var(--hy,0%))}
+:is(#tags,#sTags) .tag::after{top:calc(var(--hy,0%) + 3px);z-index:1}
 .tag .shp{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;filter:drop-shadow(0 6px 7px rgba(0,0,0,.4))}
 .tag .shp path{stroke:rgba(255,255,255,.6);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .tag .shp .dc{stroke:none}
 .tag.sel .shp path:first-child,.tag:focus-visible .shp path:first-child{stroke:#fff;stroke-width:3.5}
 .tag i,.tag b,.tag .ti{position:relative;z-index:1;max-width:100%}
-#tags .tag i{font-size:11px;line-height:1.25;-webkit-line-clamp:var(--lc,3)}
-#tags .tag b{font-size:10px;margin-top:1px}
+:is(#tags,#sTags) .tag i{font-size:11px;line-height:1.25;-webkit-line-clamp:var(--lc,3)}
+:is(#tags,#sTags) .tag b{font-size:10px;margin-top:1px}
 #tags.compact .tag i{-webkit-line-clamp:2;font-size:10px}
 #tags.compact .tag b{font-size:9px}
 .tag .ti{display:block;width:12px;height:12px;margin:0 auto 1px;color:#f4c34f;flex:none}
@@ -143,7 +143,14 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);ou
 .phbtn{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 16px;border:2px dashed #9fb0a6;border-radius:999px;background:#fff;color:#0d3226;cursor:pointer;font:600 15px Mitr,sans-serif}
 .phbtn small{font:400 13px Sarabun,sans-serif;color:#6a786f}
 .phbtn svg{width:22px;height:22px}
-#ph:focus-visible+.phbtn{outline:3px solid var(--gold);outline-offset:2px}
+#ph:focus-visible~label.phbtn{outline:3px solid var(--gold);outline-offset:2px}
+.phrow button.phbtn{min-height:0;padding:10px 16px;border:2px dashed #9fb0a6;border-radius:999px;background:#fff;color:#0d3226;font:600 15px Mitr,sans-serif}
+.phbtn:hover{border-color:#0d3226}
+.phopt{font-size:13px;color:#6a786f}
+#camdlg video{width:100%;border-radius:14px;display:block;background:#000;aspect-ratio:4/3;object-fit:cover}
+#camdlg video.mir{transform:scaleX(-1)}
+#camdlg .acts{justify-content:center}
+#camdlg .msg{text-align:center}
 .phprev{position:relative;width:64px;height:64px}
 .phprev[hidden]{display:none}
 .phprev img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:2px solid #d9dfd6;display:block}
@@ -165,16 +172,16 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);ou
 /* wishes falling from the sky: a gift on a parachute carries a wish bubble */
 header.band{--skyh:clamp(150px,20vw,260px)}
 #sky{position:absolute;left:0;right:0;top:0;height:calc(clamp(64px,7vw,96px) + var(--skyh));z-index:2;pointer-events:none;overflow:hidden}
-.drop{position:absolute;left:0;top:0;width:var(--dw,160px);will-change:transform}
-.drop .dsw{transform-origin:50% 0;animation:dsw 3.2s ease-in-out infinite alternate}
-.drop:nth-child(2n) .dsw{animation-delay:-1.6s}
+.pdrop{position:absolute;left:0;top:0;width:var(--dw,160px);will-change:transform}
+.pdrop .dsw{transform-origin:50% 0;animation:dsw 3.2s ease-in-out infinite alternate}
+.pdrop:nth-child(2n) .dsw{animation-delay:-1.6s}
 @keyframes dsw{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-.drop svg{display:block;width:40%;margin:0 auto;overflow:visible}
-.drop .bub{position:relative;margin-top:6px;background:#fff;color:#2a1d05;border:2px solid var(--bc,#c8102e);border-radius:12px;padding:6px 10px;box-shadow:0 6px 14px rgba(0,0,0,.35);text-align:center;font:600 13px/1.35 Mitr,sans-serif}
-.drop .bub::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--bc,#c8102e)}
-.drop .bub i{font-style:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.drop .bub b{display:block;font:400 12px/1.3 Sarabun,sans-serif;color:#6a5a40;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drop .bub img{width:42px;height:42px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px;border:2px solid var(--bc,#c8102e)}
+.pdrop svg{display:block;width:40%;margin:0 auto;overflow:visible}
+.pdrop .bub{position:relative;margin-top:6px;background:#fff;color:#2a1d05;border:2px solid var(--bc,#c8102e);border-radius:12px;padding:6px 10px;box-shadow:0 6px 14px rgba(0,0,0,.35);text-align:center;font:600 13px/1.35 Mitr,sans-serif}
+.pdrop .bub::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--bc,#c8102e)}
+.pdrop .bub i{font-style:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pdrop .bub b{display:block;font:400 12px/1.3 Sarabun,sans-serif;color:#6a5a40;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdrop .bub img{width:42px;height:42px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px;border:2px solid var(--bc,#c8102e)}
 /* projector: night sky, the tree in the middle, wishes parachute down on both sides */
 #show{display:block;overflow:hidden;padding:0;background:linear-gradient(160deg,#4d6fae 0%,#2e3577 55%,#241a56 100%)}
 #show h2{position:absolute;top:clamp(14px,3vh,34px);left:0;right:0;z-index:3;text-shadow:0 3px 12px rgba(0,0,0,.4)}
@@ -182,15 +189,22 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 #show .sg{position:absolute;left:0;right:0;bottom:0;width:100%;height:14vh;z-index:0;display:block}
 #sTree{position:absolute;left:50%;bottom:3vh;height:min(80vh,120vw);transform:translateX(-50%);z-index:1}
 #sTree .tree{width:auto;height:100%;max-height:none;min-height:0}
+#sTags{position:absolute;inset:0;pointer-events:none}
+#sTags .tag{pointer-events:none;color:#fff}
+#sTags .tag.t-gold{color:#2a1d05}
+#sTags .tag i{font-size:calc(var(--tw)*.115)}
+#sTags .tag b{font-size:calc(var(--tw)*.085)}
+#sTags .tag.land{animation:land .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes land{from{scale:.4;opacity:.2}}
 #sDrops{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-#show .drop{--dw:clamp(230px,24vw,440px)}
-#show .drop .bub{font-size:clamp(18px,1.9vw,32px);padding:.55em .85em;border-width:3px;border-radius:18px}
-#show .drop .bub i{-webkit-line-clamp:5}
-#show .drop .bub b{font-size:.72em}
-#show .drop .bub img{width:2.8em;height:2.8em;border-width:3px}
-#show .drop.new .bub{box-shadow:0 0 0 5px #f4c34f,0 12px 28px rgba(0,0,0,.45)}
+#show .pdrop{--dw:clamp(230px,24vw,440px)}
+#show .pdrop .bub{font-size:clamp(18px,1.9vw,32px);padding:.55em .85em;border-width:3px;border-radius:18px}
+#show .pdrop .bub i{-webkit-line-clamp:5}
+#show .pdrop .bub b{font-size:.72em}
+#show .pdrop .bub img{width:2.8em;height:2.8em;border-width:3px}
+#show .pdrop.new .bub{box-shadow:0 0 0 5px #f4c34f,0 12px 28px rgba(0,0,0,.45)}
 #show .sf{position:absolute;left:0;right:0;bottom:12px;z-index:3;color:#20304a;font-weight:600}
-@media(prefers-reduced-motion:reduce){.drop .dsw{animation:none}}
+@media(prefers-reduced-motion:reduce){.pdrop .dsw{animation:none}}
 button{font:600 16px/1 Mitr,Sarabun,sans-serif;min-height:46px;padding:0 20px;border-radius:999px;border:0;cursor:pointer}
 .b1{background:var(--red);color:#fff}
 .b1:hover{background:#a50d26}
@@ -291,7 +305,10 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px
     <div class="meta"><span>ไม่เกิน 300 ตัวอักษร</span><span id="cc">0/300</span></div>
     <div class="phrow">
      <input id="ph" class="vh" type="file" accept="image/*">
-     <label class="phbtn" for="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>ถ่ายรูป / แนบรูป <small>(ไม่บังคับ)</small></label>
+     <input id="phc" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+     <button type="button" class="phbtn" id="camb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>ถ่ายรูป</button>
+     <label class="phbtn" for="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2"/><path d="M4 19l5-6 4 4 3-3 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>แนบรูป</label>
+     <small class="phopt">(ไม่บังคับ)</small>
      <div class="phprev" id="phprev" hidden><img id="phimg" alt="รูปที่แนบ"><button type="button" id="phx" aria-label="เอารูปออก">✕</button></div>
     </div>
     <details class="socbox" id="socbox">
@@ -401,11 +418,21 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px
  <button type="button" id="sx">ออกจากโหมดฉาย ✕</button>
  <div class="moon" aria-hidden="true"></div>
  <svg class="sg" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q400 10 800 42T1600 30V120H0Z" fill="#e6f0ea"/><path d="M0 50Q400 10 800 42T1600 30" fill="none" stroke="#fff" stroke-width="5"/></svg>
- <div id="sTree" aria-hidden="true"></div>
+ <div id="sTree" aria-hidden="true"><div id="sTags"></div></div>
  <div id="sDrops" aria-live="polite"></div>
  <h2>คำอวยพรคริสต์มาสและปีใหม่ <span>2027</span></h2>
  <p class="sf" id="sf"></p>
 </div>
+
+<dialog id="camdlg" aria-label="ถ่ายรูป">
+ <video id="camv" playsinline muted autoplay></video>
+ <p class="msg" id="cammsg">กำลังเปิดกล้อง…</p>
+ <div class="acts">
+  <button class="b1" type="button" id="camshot">📸 ถ่ายเลย</button>
+  <button class="b3" type="button" id="camflip" hidden>สลับกล้อง</button>
+  <button class="b3" type="button" id="camx">ยกเลิก</button>
+ </div>
+</dialog>
 
 <dialog id="dlg">
  <img id="dimg" alt="ตัวอย่างการ์ดอวยพร">
@@ -544,14 +571,43 @@ async function shrink(f){
  }finally{if(tmp)URL.revokeObjectURL(tmp);src.close?.()}
 }
 function setPhoto(p){photo=p;$('#phprev').hidden=!p;if(p)$('#phimg').src=p.url;else $('#phimg').removeAttribute('src')}
-ph.onchange=async()=>{
- const f=ph.files[0];ph.value='';if(!f)return;
+async function pickFile(inp){
+ const f=inp.files[0];inp.value='';if(!f)return;
  if(!/^image\//.test(f.type)){say('เลือกได้เฉพาะไฟล์รูปภาพนะ',1);return}
  if(f.size>15e6){say('รูปใหญ่เกินไป (เกิน 15 MB) ลองรูปอื่นนะ',1);return}
  say('กำลังเตรียมรูป…');
  try{setPhoto(await shrink(f));say('')}catch(e){setPhoto(null);say('เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่นนะ',1)}
-};
+}
+ph.onchange=()=>pickFile(ph);$('#phc').onchange=()=>pickFile($('#phc'));
 $('#phx').onclick=()=>setPhoto(null);
+/* camera: phones use their own camera app; computers get a live preview here */
+let camStream=null,camFacing='user';
+const camv=$('#camv'),camdlg=$('#camdlg');
+function camStop(){camStream?.getTracks().forEach(t=>t.stop());camStream=null;camv.srcObject=null}
+async function camStart(){
+ camStop();$('#cammsg').textContent='กำลังเปิดกล้อง…';$('#camshot').disabled=true;
+ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:1280},height:{ideal:960}},audio:false});
+ if(!camdlg.open){camStop();return}
+ camv.srcObject=camStream;camv.classList.toggle('mir',camFacing==='user');await camv.play().catch(()=>{});
+ $('#cammsg').textContent='จัดท่าให้พร้อม แล้วกด "ถ่ายเลย"';$('#camshot').disabled=false;
+ try{const n=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').length;$('#camflip').hidden=n<2}catch(e){}
+}
+$('#camb').onclick=async()=>{
+ if(matchMedia('(pointer:coarse)').matches||!navigator.mediaDevices?.getUserMedia){$('#phc').click();return}
+ camdlg.showModal();
+ try{await camStart()}catch(e){camStop();camdlg.close();
+  say(e.name==='NotAllowedError'?'เว็บยังไม่ได้รับอนุญาตให้ใช้กล้อง กดไอคอนกล้องที่ช่องที่อยู่เว็บแล้วเลือก "อนุญาต" หรือกด "แนบรูป" แทน':'เปิดกล้องไม่ได้ (ไม่พบกล้อง หรือโปรแกรมอื่นใช้กล้องอยู่) กด "แนบรูป" แทนได้นะ',1)}
+};
+$('#camflip').onclick=async()=>{camFacing=camFacing==='user'?'environment':'user';try{await camStart()}catch(e){camFacing='user';try{await camStart()}catch(_){}}};
+$('#camx').onclick=()=>camdlg.close();
+camdlg.addEventListener('close',camStop);
+$('#camshot').onclick=async()=>{
+ if(!camv.videoWidth)return;
+ const c=document.createElement('canvas');c.width=camv.videoWidth;c.height=camv.videoHeight;const g=c.getContext('2d');
+ g.drawImage(camv,0,0); // saved the true way round (the preview is mirrored only to feel like a mirror)
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));camdlg.close();
+ try{setPhoto(await shrink(blob));say('')}catch(e){say('ถ่ายรูปไม่สำเร็จ ลองอีกครั้งนะ',1)}
+};
 
 /* ---------- social handles ("วาป"): keep only the username; links are built here, never taken as typed ---------- */
 const SOC={
@@ -774,7 +830,7 @@ function layoutTags(){
  if(pickSet(k)!==setName){renderTree();return}
  $('#tags').style.setProperty('--tw',Math.min(108,Math.max(74,Math.round(80*k)))+'px');
  $('#tags').classList.toggle('compact',setName!=='L');
- for(const t of document.querySelectorAll('.tag')){const [x,y]=SLOTS[+t.dataset.s];t.style.left=(ox+x*k)+'px';t.style.top=(oy+y*k)+'px'}
+ for(const t of document.querySelectorAll('#tags .tag')){const [x,y]=SLOTS[+t.dataset.s];t.style.left=(ox+x*k)+'px';t.style.top=(oy+y*k)+'px'}
 }
 function renderTree(){
  setName=pickSet(geo().k);SLOTS=SETS[setName];
@@ -794,7 +850,7 @@ let openAnchor=null;
 function showPop(id,focus=true,anchor=null){
  const r=rows.find(x=>x.id===id),g=anchor||document.querySelector(`.tag[data-id="${CSS.escape(id)}"]`),pop=$('#pop');
  if(!r||!g){hidePop();return}
- openId=id;openAnchor=anchor;for(const o of document.querySelectorAll('.tag'))o.classList.toggle('sel',o===g);
+ openId=id;openAnchor=anchor;for(const o of document.querySelectorAll('#tags .tag'))o.classList.toggle('sel',o===g);
  pop.className='card t-'+thOf(r);pop.dataset.id=r.id;
  pop.innerHTML=`<button type="button" class="x" data-a="x" aria-label="ปิด">✕</button>`+inner(r);pop.hidden=false;
  const box=$('#treebox').getBoundingClientRect(),o=g.getBoundingClientRect();
@@ -871,14 +927,15 @@ $('#gift').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.pre
 const CHUTE=t=>`<path d="M30 7Q8 9 3 28H16.5Z" fill="#c8102e"/><path d="M30 7L16.5 28H30Z" fill="#1d8a52"/><path d="M30 7L30 28H43.5Z" fill="#c8102e"/><path d="M30 7Q52 9 57 28H43.5Z" fill="#1d8a52"/><path d="M3 28q3.4 3.5 6.75 0t6.75 0 6.75 0 6.75 0 6.75 0 6.75 0 6.75 0 6.75 0" fill="none" stroke="#fdf8ee" stroke-width="1.4"/><path d="M4 29L22 52M17 29L26 52M43 29L34 52M56 29L38 52" stroke="#e8d49a" stroke-width="1"/><rect x="18" y="52" width="24" height="22" rx="2" fill="${t.bg}" stroke="#fff" stroke-width="1.2"/><rect x="28" y="52" width="4" height="22" fill="${t.acc}"/><rect x="18" y="60" width="24" height="4" fill="${t.acc}"/><path d="M30 52c-5-7-11-4-6 0zM30 52c5-7 11-4 6 0z" fill="${t.acc}"/>`;
 function launch(layer,r,o){ // o: {x: centre x, end: y where it fades out, dur: ms, isNew}
  const t=THEMES[thOf(r)],pic=picUrl(r,200),d=document.createElement('div');
- d.className='drop'+(o.isNew?' new':'');
+ d.className='pdrop'+(o.isNew?' new':'');
  d.innerHTML=`<div class="dsw"><svg viewBox="0 0 60 76" aria-hidden="true">${CHUTE(t)}</svg><div class="bub" style="--bc:${t.bg==='#f4c34f'?'#d99a1e':t.bg}">${pic?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<i>${esc(r.msg)}</i><b>— ${esc(r.name)}</b></div></div>`;
  layer.append(d);
  const w=layer.clientWidth,h=layer.clientHeight,dw=d.offsetWidth,dh=d.offsetHeight;
  const x=Math.max(4,Math.min(o.x-dw/2,w-dw-4));
- if(rm){d.style.transform=`translate(${x}px,${Math.max(8,(Math.min(h,o.end)-dh)/2)}px)`;setTimeout(()=>d.remove(),o.dur);return d}
+ if(rm){d.style.transform=`translate(${x}px,${Math.max(8,(Math.min(h,o.end)-dh)/2)}px)`;setTimeout(()=>o.land?o.land(d):d.remove(),o.dur);return d}
  const drift=Math.random()*50-25;
- d.animate([{transform:`translate(${x}px,${-dh-20}px)`},{transform:`translate(${x+drift}px,${Math.max(0,o.end-dh)}px)`}],{duration:o.dur,easing:'cubic-bezier(.25,.6,.5,1)',fill:'forwards'});
+ const fall=d.animate([{transform:`translate(${x}px,${-dh-20}px)`},{transform:`translate(${x+drift}px,${Math.max(0,o.end-dh)}px)`}],{duration:o.dur,easing:'cubic-bezier(.25,.6,.5,1)',fill:'forwards'});
+ if(o.land){d.animate([{opacity:0},{opacity:1,offset:.06},{opacity:1}],{duration:o.dur,fill:'forwards'});fall.finished.then(()=>o.land(d),()=>d.remove());return d}
  d.animate([{opacity:0},{opacity:1,offset:.06},{opacity:1,offset:.82},{opacity:0}],{duration:o.dur,fill:'forwards'}).finished.then(()=>d.remove(),()=>d.remove());
  return d;
 }
@@ -892,15 +949,45 @@ function skyTick(){
 }
 setTimeout(skyTick,1500);setInterval(skyTick,5500);
 
-/* ---------- projector mode: the tree, with wishes parachuting down beside it ---------- */
+/* ---------- projector mode: wishes parachute down beside the tree, then fly up and hang on it ---------- */
 let showTimer=null,showIdx=0,showQ=[],showLane=0;
+/* hanging spots on the projector tree (tree viewBox coords: x centre, y top) */
+const SSLOTS=[[200,92],[150,168],[250,168],[115,244],[200,244],[285,244],[85,322],[160,322],[240,322],[315,322]];
+let sHung=new Array(SSLOTS.length).fill(null),sNextSlot=0;
+function sGeo(){const t=$('#sTree .tree');if(!t)return null;const k=t.getBoundingClientRect().height/520;return{k,tw:Math.round(68*k)}}
+function layoutSTags(){
+ const g=sGeo();if(!g)return;$('#sTags').style.setProperty('--tw',g.tw+'px');
+ for(const e of $('#sTags').children){const [x,y]=SSLOTS[+e.dataset.s];e.style.left=x*g.k+'px';e.style.top=y*g.k+'px'}
+}
+new ResizeObserver(layoutSTags).observe($('#sTree'));
+function slotFor(r){const i=sHung.indexOf(r.id);if(i>=0)return i;const e=sHung.indexOf(null);if(e>=0)return e;const s=sNextSlot;sNextSlot=(sNextSlot+1)%SSLOTS.length;return s}
+function hangOnTree(i,r){
+ const old=$('#sTags').querySelector(`[data-s="${i}"]`);if(old)old.remove();
+ const sh=shapeTag(r),e=document.createElement('div');
+ e.className='tag t-'+thOf(r)+(rm?'':' land');e.dataset.s=i;e.setAttribute('style',`--r:${ROT[i]}deg;${sh.style}`);
+ e.innerHTML=`${sh.html}<i>${esc(r.msg)}</i><b>— ${esc(r.name)}</b>`;
+ $('#sTags').append(e);sHung[i]=r.id;layoutSTags();
+ return e;
+}
+async function flyToTree(d,r){
+ if($('#show').hidden){d.remove();return}
+ await wait(rm?0:2200);
+ const g=sGeo();if(!g||$('#show').hidden){d.remove();return}
+ const i=slotFor(r),tr=$('#sTree').getBoundingClientRect(),[sx,sy]=SSLOTS[i];
+ const tx=tr.left+sx*g.k,ty=tr.top+sy*g.k,b=d.getBoundingClientRect(),s=g.tw/b.width;
+ d.getAnimations().forEach(a=>a.cancel());d.style.transform=`translate(${b.left}px,${b.top}px)`;d.style.transformOrigin='0 0';
+ if(!rm)await d.animate([{transform:`translate(${b.left}px,${b.top}px) scale(1)`,opacity:1},{transform:`translate(${tx-g.tw/2}px,${ty}px) scale(${s})`,opacity:.3}],{duration:1300,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished.catch(()=>{});
+ d.remove();if($('#show').hidden)return;
+ const e=hangOnTree(i,r);
+ if(!rm){const rb=e.getBoundingClientRect();burstAt(rb.left+rb.width/2,rb.top+rb.height/2,30)}
+}
 function showNext(){
  const s=$('#sf'),L=$('#sDrops');
  if(!rows.length){s.textContent='รอคำอวยพรแรกอยู่นะ สแกนหรือเปิดลิงก์ของงานเพื่อร่วมเขียน';return}
  const all=sortedRows();let r=showQ.shift(),nw=!!r;
  if(!r){r=all[showIdx%all.length];showIdx++}
  const w=L.clientWidth,h=L.clientHeight,right=showLane++%2===1,x=w*(right?.79+Math.random()*.08:.13+Math.random()*.08);
- launch(L,r,{x,end:h*.95,dur:rm?8000:17000,isNew:nw});
+ launch(L,r,{x,end:h*.78,dur:rm?6000:10000,isNew:nw,land:d=>flyToTree(d,r)});
  if(nw&&!rm)setTimeout(()=>burstAt(x,h*.35,40),1800);
  s.textContent=`ทั้งหมด ${rows.length} คำอวยพร · ไฟต้นไม้ ${Math.min(rows.length,GOAL)}/${GOAL}`;
 }
@@ -908,10 +995,11 @@ function showTree(){
  const t=$('.tree').cloneNode(true);t.removeAttribute('role');t.removeAttribute('aria-label');
  for(const e of t.querySelectorAll('[id]'))if(e.id!=='g1')e.removeAttribute('id');
  for(const e of t.querySelectorAll('[tabindex]')){e.removeAttribute('tabindex');e.removeAttribute('role')}
- $('#sTree').replaceChildren(t);
+ $('#sTree .tree')?.remove();$('#sTree').prepend(t);layoutSTags();
 }
 function openShow(){
- $('#show').hidden=false;showIdx=0;showQ=[];showTree();$('#sDrops').replaceChildren();showNext();clearInterval(showTimer);showTimer=setInterval(showNext,7000);
+ $('#show').hidden=false;showIdx=0;showQ=[];sHung.fill(null);sNextSlot=0;$('#sTags').replaceChildren();
+ showTree();$('#sDrops').replaceChildren();showNext();clearInterval(showTimer);showTimer=setInterval(showNext,7000);
  $('#show').requestFullscreen?.().catch(()=>{});$('#sx').focus();
 }
 function closeShow(){$('#show').hidden=true;clearInterval(showTimer);$('#sDrops').replaceChildren();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#showbtn').focus()}
