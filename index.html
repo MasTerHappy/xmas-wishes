@@ -230,7 +230,11 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 #sWall .card .to{font-size:.8em}
 #sWall .card .tx{font-size:1.05em;margin:.25em 0 .5em}
 #sWall .card .by{font-size:.9em}
-#sWall .card .soct{font-size:.75em;opacity:.85;margin:.35em 0 0;overflow-wrap:anywhere}
+#sWall .socl{gap:.45em;margin-top:.6em}
+#sWall .socl a.sb{font-size:.82em;gap:.6em;padding:.35em .8em .35em .35em;border-radius:.8em}
+#sWall .socl a.sb .lg{width:2.2em;height:2.2em;border-radius:.6em}
+#sWall .socl a.sb .lg svg{width:1.25em;height:1.25em}
+#sWall .socl a.sb small{font-size:.72em}
 #sWall .card.new{box-shadow:0 0 0 4px #f4c34f,0 0 26px 6px rgba(244,195,79,.65);animation:pop .6s ease}
 #sTree .bl{animation:bl 1.6s ease-in-out infinite}
 #sTree .b1{animation-delay:-.53s}#sTree .b2{animation-delay:-1.07s}
@@ -1105,9 +1109,8 @@ for(let i=0;i<18;i++){const s=document.createElement('i');s.className='spk';s.st
 let swY=0,swH=0,swRaf=0,swLast=0,swPause=false,swHover=false;const swNew=new Set();
 const SOC_SHORT={ig:'IG',fb:'FB',tt:'TikTok'};
 function showCard(r){
- const ic=ICONS[r.icon]?r.icon:'tree',s=r.soc&&typeof r.soc==='object'?r.soc:{};
- const soc=Object.keys(SOC).filter(k=>typeof s[k]==='string'&&SOC[k].re.test(s[k])).map(k=>SOC_SHORT[k]+' '+(k==='fb'&&s[k].startsWith('profile.php')?'Facebook':'@'+s[k])).join(' · ');
- return `<article class="card t-${thOf(r)}${swNew.has(r.id)?' new':''}" data-id="${esc(r.id)}">${picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${soc?`<p class="soct">${esc(soc)}</p>`:''}</article>`;
+ const ic=ICONS[r.icon]?r.icon:'tree';
+ return `<article class="card t-${thOf(r)}${swNew.has(r.id)?' new':''}" data-id="${esc(r.id)}">${picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${socLinks(r)}</article>`;
 }
 function renderShowWall(){
  if($('#show').hidden)return;
@@ -1115,7 +1118,7 @@ function renderShowWall(){
  $('#swn').textContent=rows.length?`${rows.length} ข้อความ`:'';
  box.innerHTML=`<div class="sw-set">${html.replace(/<article /g,'<article tabindex="0" role="button" ')||'<p style="color:#fff;opacity:.8">ยังไม่มีคำอวยพร เขียนคำแรกได้เลย!</p>'}</div>`;
  const set=box.firstElementChild,vp=box.parentElement.clientHeight;
- if(!rm&&vp&&set.offsetHeight>vp){box.insertAdjacentHTML('beforeend',`<div class="sw-set" aria-hidden="true">${html}</div>`);swH=box.lastElementChild.offsetTop-set.offsetTop;swY%=swH}
+ if(!rm&&vp&&set.offsetHeight>vp){box.insertAdjacentHTML('beforeend',`<div class="sw-set" aria-hidden="true">${html.replace(/<a /g,'<a tabindex="-1" ')}</div>`);swH=box.lastElementChild.offsetTop-set.offsetTop;swY%=swH}
  else{swH=0;swY=0}
  box.style.transform=`translateY(${-swY}px)`;
 }
@@ -1153,7 +1156,7 @@ function sPopOpen(id,from){
 }
 function sPopClose(){const p=$('#sPop');if(p.hidden)return;p.hidden=true;p.innerHTML='';swPause=false;clearTimeout(sPopT);if(sPopFrom&&sPopFrom.isConnected)sPopFrom.focus();sPopFrom=null}
 $('#sPop').onclick=e=>{if(e.target===e.currentTarget||e.target.closest('.px'))sPopClose()};
-const sPick=e=>{const c=e.target.closest('[data-id]');if(c)sPopOpen(c.dataset.id,c)};
+const sPick=e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-id]');if(c)sPopOpen(c.dataset.id,c)};
 $('#sWall').onclick=sPick;$('#sTags').onclick=sPick;
 for(const el of [$('#sWall'),$('#sTags')])el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-id]')){e.preventDefault();sPick(e)}});
 setInterval(()=>{if(rows.length&&!document.querySelector('#wall :focus'))render()},60000);
