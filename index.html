@@ -18,7 +18,7 @@ h1,h2,h3,.mitr{font-family:Mitr,Sarabun,sans-serif;font-weight:600;line-height:1
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 header.band{background:radial-gradient(120% 90% at 75% 0%,#16513d 0%,var(--bg) 60%);padding-bottom:0}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(16px,3vw,40px);align-items:end}
 .lede{color:var(--soft);max-width:34em;margin:14px 0 0}
 h1{font-size:clamp(34px,5.2vw,56px)}
 h1 span{display:block;color:var(--gold)}
@@ -28,7 +28,7 @@ h1 span{display:block;color:var(--gold)}
 .count small{font-size:13px;color:var(--soft)}
 .cl{font-size:15px;color:var(--gold);margin-top:18px}
 .treebox{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}
-.tree{width:100%;max-height:680px;display:block}
+.tree{width:100%;max-height:880px;min-height:560px;display:block}
 .hint{text-align:center;font-size:15px;color:var(--gold);margin:0 0 4px}
 #tags{position:absolute;inset:0;pointer-events:none;z-index:4}
 .tag{position:absolute;pointer-events:auto;transform:translateX(-50%) rotate(var(--r,0deg));transform-origin:50% -14px;width:var(--tw,104px);min-height:0;padding:12px 8px 6px;border-radius:9px;font:400 13px/1.3 Sarabun,sans-serif;text-align:center;box-shadow:0 6px 12px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.55);transition:transform .25s,opacity .4s}
@@ -40,15 +40,25 @@ h1 span{display:block;color:var(--gold)}
 #pop .tx{font-size:19px;line-height:1.55}
 #pop .by{font-size:17px}
 .tag:hover,.tag:focus-visible,.tag.sel{transform:translateX(-50%) rotate(0deg) scale(1.08);z-index:2}
-.tag.sel{border-color:#fff}
 .tag.drop{animation:drop .9s cubic-bezier(.3,1.4,.5,1)}
 @keyframes drop{from{translate:0 -140px;opacity:0}}
 #tags.fade .tag{opacity:0}
 #tags.compact .tag i{-webkit-line-clamp:2}
-.tag .ti{display:block;width:22px;height:22px;margin:-3px auto 3px;color:#f4c34f;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+/* shaped ornaments: the tag takes the shape of the chosen symbol */
+#tags .tag{background:none;border:0;border-radius:0;box-shadow:none;box-sizing:border-box;height:var(--tw,104px);padding:calc(var(--tw,104px)*var(--pt)) calc(var(--tw,104px)*var(--px)) calc(var(--tw,104px)*var(--pb));display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:visible}
+#tags .tag::before{height:calc(14px + var(--hy,0%))}
+#tags .tag::after{top:calc(var(--hy,0%) + 3px);z-index:1}
+.tag .shp{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;filter:drop-shadow(0 6px 7px rgba(0,0,0,.4))}
+.tag .shp path{stroke:rgba(255,255,255,.6);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.tag .shp .dc{stroke:none}
+.tag.sel .shp path:first-child,.tag:focus-visible .shp path:first-child{stroke:#fff;stroke-width:3.5}
+.tag i,.tag b,.tag .ti{position:relative;z-index:1;max-width:100%}
+#tags .tag i{font-size:12.5px;line-height:1.3;-webkit-line-clamp:var(--lc,3)}
+#tags .tag b{font-size:11.5px;margin-top:2px}
+#tags.compact .tag i{-webkit-line-clamp:2;font-size:11.5px}
+.tag .ti{display:block;width:16px;height:16px;margin:0 auto 2px;color:#f4c34f;flex:none}
 .tag.t-gold .ti,.flytag.t-gold .ti{color:#b3122e}
 .tag .ti svg{display:block;width:100%;height:100%}
-#tags.compact .tag .ti{width:18px;height:18px}
 .flytag .ti{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:4px;color:#f4c34f}
 .flytag .ti svg{display:block;width:100%;height:100%}
 .meter{max-width:320px;width:100%;margin:6px auto 0}
@@ -174,7 +184,7 @@ dialog::backdrop{background:rgba(5,20,15,.75)}
 dialog img{width:100%;border-radius:14px;display:block}
 dialog p{font-size:14px;margin:10px 0}
 footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px;background:var(--bg2)}
-@media(max-width:820px){.hero{grid-template-columns:1fr}.treebox{order:-1}.tree{max-height:460px}}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.treebox{order:-1}.tree{max-height:600px;min-height:0}}
 @media(max-width:480px){.row{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.tw,.card.new,.sway,.win{animation:none}.sleigh{display:none}#snow{display:none}}
 </style>
@@ -572,8 +582,23 @@ function inner(r){
 /* ---------- ornaments on the tree ---------- */
 /* hanging tags in tree (viewBox coords: x center, y top) */
 const SETS={
- L:[[200,100],[132,182],[268,182],[200,262],[92,320],[308,320],[145,400],[255,400]],
- M:[[200,96],[122,200],[278,200],[115,318],[285,318]]};
+ L:[[200,56],[130,166],[270,166],[82,276],[200,276],[318,276],[140,382],[260,382]],
+ M:[[200,56],[130,180],[270,180],[130,312],[270,312]]};
+/* ornament shapes, 100x100 box: d = outline, dc = decoration in accent colour,
+   pad = text area inside the shape, hy = where the string ties on, lc = message lines, ic = show small icon */
+const burst=(n,ro,ri)=>{let p='';for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,r=i%2?ri:ro;p+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}return p+'Z'};
+const SHAPES={
+ tree:{d:'M50 1L78 31H67L89 60H77L99 91H1L23 60H11L33 31H22Z',dc:'M43 91h14v8H43z',pad:[.38,.2,.11],hy:'1%',lc:2},
+ star:{d:'M50 2L66 31.5L98 37.5L75.7 61.5L80 95L50 80.5L20 95L24.3 61.5L2 37.5L34 31.5Z',pad:[.34,.24,.22],hy:'2%',lc:2},
+ gift:{d:'M6 34H94V97H6ZM2 23H98V36H2Z',dc:'M44 23h12v74H44zM50 23C38 2 16 6 30 23ZM50 23C62 2 84 6 70 23Z',pad:[.38,.09,.05],hy:'7%',lc:3},
+ snow:{d:'M50 1L93 25.5V74.5L50 99L7 74.5V25.5Z',pad:[.14,.12,.16],hy:'1%',lc:3,ic:1},
+ fire:{d:burst(12,50,41),pad:[.18,.16,.18],hy:'0%',lc:3,ic:1},
+ heart:{d:'M50 97C21 76 2 57 2 33C2 15 15 4 29 4C39 4 46 10 50 19C54 10 61 4 71 4C85 4 98 15 98 33C98 57 79 76 50 97Z',pad:[.21,.16,.28],hy:'19%',lc:2}};
+Object.setPrototypeOf(SHAPES,null);
+function shapeTag(r){
+ const k=SHAPES[r.icon]?r.icon:'tree',s=SHAPES[k],t=THEMES[thOf(r)];
+ return{style:`--pt:${s.pad[0]};--px:${s.pad[1]};--pb:${s.pad[2]};--hy:${s.hy};--lc:${s.lc}`,
+  html:`<svg class="shp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${s.d}" fill="${t.bg}"/>${s.dc?`<path class="dc" d="${s.dc}" fill="${t.acc}" opacity=".9"/>`:''}</svg>${s.ic?`<span class="ti">${svg(k)}</span>`:''}`}}
 const ROT=[-3,4,-4,3,-2,4,-4,2,-3,3,-2,4,-3];
 let openId=null,page=0,pageTimer=null,hold=false,SLOTS=SETS.L,setName='L';
 const pendingIds=new Set();
@@ -584,7 +609,7 @@ const pickSet=k=>k>=1?'L':'M';
 function layoutTags(){
  const {k,ox,oy}=geo();
  if(pickSet(k)!==setName){renderTree();return}
- $('#tags').style.setProperty('--tw',Math.max(100,Math.round(104*k))+'px');
+ $('#tags').style.setProperty('--tw',Math.min(150,Math.max(96,Math.round(112*k)))+'px');
  $('#tags').classList.toggle('compact',setName!=='L');
  for(const t of document.querySelectorAll('.tag')){const [x,y]=SLOTS[+t.dataset.s];t.style.left=(ox+x*k)+'px';t.style.top=(oy+y*k)+'px'}
 }
@@ -594,7 +619,7 @@ function renderTree(){
  if(page>=pages)page=0;
  const list=all.slice(page*SLOTS.length,(page+1)*SLOTS.length);
  $('#hint').textContent=!rows.length?'เขียนคำอวยพรแล้วมาแขวนบนต้นไม้นี้กัน':'กดที่ป้ายเพื่ออ่านคำอวยพรเต็ม ๆ'+(pages>1?` · ชุดที่ ${page+1}/${pages} จาก ${rows.length} ข้อความ`:'');
- $('#tags').innerHTML=list.map((r,i)=>`<button type="button" class="tag t-${thOf(r)}${pendingIds.has(r.id)?' pending':isNew(r)?' drop':''}${r.id===openId?' sel':''}" data-id="${esc(r.id)}" data-s="${i}" style="--r:${ROT[i]}deg" aria-label="คำอวยพรจาก ${esc(r.name)}"><span class="ti">${svg(ICONS[r.icon]?r.icon:'tree')}</span><i>${esc(r.msg)}</i><b>— ${esc(r.name)}</b></button>`).join('');
+ $('#tags').innerHTML=list.map((r,i)=>{const sh=shapeTag(r);return `<button type="button" class="tag t-${thOf(r)}${pendingIds.has(r.id)?' pending':isNew(r)?' drop':''}${r.id===openId?' sel':''}" data-id="${esc(r.id)}" data-s="${i}" style="--r:${ROT[i]}deg;${sh.style}" aria-label="คำอวยพรจาก ${esc(r.name)}">${sh.html}<i>${esc(r.msg)}</i><b>— ${esc(r.name)}</b></button>`}).join('');
  layoutTags();
  clearInterval(pageTimer);
  if(pages>1)pageTimer=setInterval(()=>{if(hold||openId||pendingIds.size)return;const tg=$('#tags');tg.classList.add('fade');setTimeout(()=>{page=(page+1)%pages;renderTree();tg.classList.remove('fade')},rm?0:400)},8000);
