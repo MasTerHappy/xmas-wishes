@@ -189,6 +189,18 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 #show .sg{position:absolute;left:0;right:0;bottom:0;width:100%;height:14vh;z-index:0;display:block}
 #sTree{position:absolute;left:50%;bottom:3vh;height:min(80vh,120vw);transform:translateX(-50%);z-index:1}
 #sTree .tree{width:auto;height:100%;max-height:none;min-height:0}
+#show #snow{z-index:2}
+#sTree .bl{animation:bl 1.6s ease-in-out infinite}
+#sTree .b1{animation-delay:-.53s}#sTree .b2{animation-delay:-1.07s}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.2}}
+#sTree .rays{transform-box:view-box;transform-origin:200px 50px;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#sTree .sglow{animation:sglow 2.4s ease-in-out infinite}
+@keyframes sglow{50%{opacity:.75}}
+#sTree .shine{animation:bl 2.8s ease-in-out infinite}
+#show .spk{position:absolute;width:14px;height:14px;z-index:0;pointer-events:none;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:spk 3s ease-in-out infinite}
+@keyframes spk{0%,100%{opacity:.1;scale:.5}50%{opacity:.9;scale:1}}
+@media(prefers-reduced-motion:reduce){#sTree .bl,#sTree .rays,#sTree .sglow,#sTree .shine,#show .spk{animation:none}}
 #sTags{position:absolute;inset:0;pointer-events:none}
 #sTags .tag{pointer-events:none;color:#fff}
 #sTags .tag.t-gold{color:#2a1d05}
@@ -995,14 +1007,36 @@ function showTree(){
  const t=$('.tree').cloneNode(true);t.removeAttribute('role');t.removeAttribute('aria-label');
  for(const e of t.querySelectorAll('[id]'))if(e.id!=='g1')e.removeAttribute('id');
  for(const e of t.querySelectorAll('[tabindex]')){e.removeAttribute('tabindex');e.removeAttribute('role')}
- $('#sTree .tree')?.remove();$('#sTree').prepend(t);layoutSTags();
+ $('#sTree .tree')?.remove();$('#sTree').prepend(t);decorate(t);layoutSTags();
 }
+/* the projector tree gets dressed up: snow on the branches, twinkling bulbs, baubles, a glowing star */
+function decorate(t){
+ const gar=t.querySelector('path[stroke="#f4c34f"]');if(!gar)return;
+ gar.nextElementSibling?.replaceChildren(); // the main page's progress bulbs
+ const BC=['#ff5a6e','#f4c34f','#7fd3ff','#7be0a4'];
+ let snow=`<g class="dec"><path d="M100 170C130 178 150 176 164 172M300 170C270 178 250 176 236 172M60 268C100 280 130 276 152 270M340 268C300 280 270 276 248 270M28 392C80 420 140 432 200 434C260 432 320 420 372 392" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><g fill="#fff">`;
+ for(const [x,y,r] of [[116,177,4.5],[140,179,3.5],[284,177,4.5],[260,179,3.5],[80,276,5],[110,279,3.5],[320,276,5],[290,279,3.5],[50,410,5],[96,425,4],[150,433,4.5],[200,438,4],[250,433,4.5],[304,425,4],[350,410,5]])snow+=`<circle cx="${x}" cy="${y}" r="${r}"/>`;
+ snow+='</g>';
+ for(const [x,y,c] of [[104,186,'#c8102e'],[296,186,'#2c5bbf'],[66,284,'#f4c34f'],[334,284,'#c8102e'],[40,406,'#2c5bbf'],[360,406,'#f4c34f']])
+  snow+=`<path d="M${x} ${y-14}v8" stroke="#d9c38a" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="9" fill="${c}"/><path d="M${x-9} ${y}a9 9 0 0 0 18 0" fill="#000" opacity=".18"/><circle class="shine" cx="${x-3}" cy="${y-3}" r="2.6" fill="#fff" opacity=".8"/>`;
+ const L=gar.getTotalLength();
+ for(let s=8,i=0;s<L;s+=18,i++){const p=gar.getPointAtLength(s),c=BC[i%4],x=p.x.toFixed(1),y=(p.y+6).toFixed(1);
+  snow+=`<g class="bl b${i%3}"><circle cx="${x}" cy="${y}" r="10" fill="${c}" opacity=".35"/><ellipse cx="${x}" cy="${y}" rx="4.4" ry="6.2" fill="${c}"/><circle cx="${x-1.5}" cy="${y-2}" r="1.4" fill="#fff" opacity=".85"/></g>`}
+ gar.insertAdjacentHTML('afterend',snow+'</g>');
+ const glow=t.querySelector('circle[r="46"]');
+ if(glow){glow.classList.add('sglow');glow.setAttribute('opacity','.4');
+  let r='<g class="rays" opacity=".5">';for(let i=0;i<12;i++)r+=`<path d="M200 50L${(200+80*Math.cos(i*.5236-.08)).toFixed(1)} ${(50+80*Math.sin(i*.5236-.08)).toFixed(1)}L${(200+80*Math.cos(i*.5236+.08)).toFixed(1)} ${(50+80*Math.sin(i*.5236+.08)).toFixed(1)}Z" fill="#ffe9a0" opacity="${i%2?.35:.7}"/>`;
+  glow.insertAdjacentHTML('beforebegin',r+'</g>')}
+}
+/* little twinkling stars in the projector sky */
+for(let i=0;i<18;i++){const s=document.createElement('i');s.className='spk';s.style.cssText=`left:${(3+Math.random()*94).toFixed(1)}%;top:${(4+Math.random()*55).toFixed(1)}%;animation-delay:${(-Math.random()*3).toFixed(2)}s;width:${8+Math.round(Math.random()*10)}px;height:${8+Math.round(Math.random()*10)}px`;s.setAttribute('aria-hidden','true');$('#show').prepend(s)}
 function openShow(){
  $('#show').hidden=false;showIdx=0;showQ=[];sHung.fill(null);sNextSlot=0;$('#sTags').replaceChildren();
  showTree();$('#sDrops').replaceChildren();showNext();clearInterval(showTimer);showTimer=setInterval(showNext,7000);
+ $('#sDrops').before(cv); // fullscreen only paints the projector, so the snow has to live inside it
  $('#show').requestFullscreen?.().catch(()=>{});$('#sx').focus();
 }
-function closeShow(){$('#show').hidden=true;clearInterval(showTimer);$('#sDrops').replaceChildren();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#showbtn').focus()}
+function closeShow(){$('#show').hidden=true;document.body.prepend(cv);clearInterval(showTimer);$('#sDrops').replaceChildren();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#showbtn').focus()}
 function showFresh(list){if($('#show').hidden||!list.length)return;showQ.push(...list);showTree();showNext();clearInterval(showTimer);showTimer=setInterval(showNext,7000)}
 $('#showbtn').onclick=openShow;$('#sx').onclick=closeShow;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#show').hidden)closeShow()});
