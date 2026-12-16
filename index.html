@@ -231,7 +231,22 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 @keyframes spk{0%,100%{opacity:.1;scale:.5}50%{opacity:.9;scale:1}}
 @media(prefers-reduced-motion:reduce){#sTree .bl,#sTree .rays,#sTree .sglow,#sTree .shine,#show .spk{animation:none}}
 #sTags{position:absolute;inset:0;pointer-events:none}
-#sTags .tag{pointer-events:none;color:#fff}
+#sTags .tag{pointer-events:auto;cursor:pointer;color:#fff}
+#sTags .tag:hover,#sTags .tag:focus-visible{filter:brightness(1.12) drop-shadow(0 0 10px rgba(255,233,160,.8));outline:none}
+#sWall .sw-set .card{cursor:pointer;transition:transform .2s}
+#sWall .sw-set .card:hover,#sWall .sw-set .card:focus-visible{transform:translateY(-3px) scale(1.02);outline:3px solid #f4c34f;outline-offset:2px}
+/* projector: a wish opened big */
+#sPop{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(8,12,40,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:4vh 4vw}
+#sPop[hidden]{display:none}
+#sPop .card{position:relative;width:min(760px,86vw);max-height:88vh;overflow:auto;margin:0;font-size:clamp(17px,1.5vw,30px);padding:1.3em 1.4em 1.1em;border-radius:24px;box-shadow:0 30px 70px rgba(0,0,0,.5);animation:pop .35s ease}
+#sPop .card .pic{width:calc(100% + 2.8em);margin:-1.3em -1.4em 1em;max-height:52vh;object-fit:cover;border-radius:24px 24px 0 0}
+#sPop .card .ic{width:2.6em;height:2.6em;display:block;margin:0 auto .4em}
+#sPop .card .to{font-size:.8em}
+#sPop .card .tx{font-size:1.25em;line-height:1.5;margin:.3em 0 .6em}
+#sPop .card .by{font-size:.95em}
+#sPop .card .soct{font-size:.75em;opacity:.85;margin:.4em 0 0}
+#sPop .card .when{font-size:.65em;opacity:.7;margin:.5em 0 0}
+#sPop .px{position:absolute;top:.5em;right:.5em;width:2em;height:2em;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:.9em;cursor:pointer;z-index:1}
 #sTags .tag.t-gold{color:#2a1d05}
 #sTags .tag i{font-size:calc(var(--tw)*.115)}
 #sTags .tag b{font-size:calc(var(--tw)*.085)}
@@ -462,6 +477,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px
  <div id="sTree" aria-hidden="true"><div id="sTags"></div></div>
  <div id="sDrops" aria-live="polite"></div>
  <section id="sWall" aria-label="กำแพงคำอวยพร"><h3>กำแพงคำอวยพร <small id="swn"></small></h3><div class="sw-vp"><div class="sw-in"></div></div></section>
+ <div id="sPop" hidden role="dialog" aria-modal="true" aria-label="คำอวยพร"></div>
  <h2>คำอวยพรคริสต์มาสและปีใหม่ <span>2027</span></h2>
  <p class="sf" id="sf"></p>
 </div>
@@ -1006,7 +1022,7 @@ function slotFor(r){const i=sHung.indexOf(r.id);if(i>=0)return i;const e=sHung.i
 function hangOnTree(i,r){
  const old=$('#sTags').querySelector(`[data-s="${i}"]`);if(old)old.remove();
  const sh=shapeTag(r),e=document.createElement('div');
- e.className='tag t-'+thOf(r)+(rm?'':' land');e.dataset.s=i;e.setAttribute('style',`--r:${ROT[i]}deg;${sh.style}`);
+ e.className='tag t-'+thOf(r)+(rm?'':' land');e.dataset.s=i;e.dataset.id=r.id;e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label','อ่านคำอวยพรจาก '+r.name);e.setAttribute('style',`--r:${ROT[i]}deg;${sh.style}`);
  e.innerHTML=`${sh.html}<i>${esc(r.msg)}</i><b>— ${esc(r.name)}</b>`;
  $('#sTags').append(e);sHung[i]=r.id;layoutSTags();
  return e;
@@ -1063,7 +1079,7 @@ function decorate(t){
 /* little twinkling stars in the projector sky */
 for(let i=0;i<18;i++){const s=document.createElement('i');s.className='spk';s.style.cssText=`left:${(3+Math.random()*94).toFixed(1)}%;top:${(4+Math.random()*55).toFixed(1)}%;animation-delay:${(-Math.random()*3).toFixed(2)}s;width:${8+Math.round(Math.random()*10)}px;height:${8+Math.round(Math.random()*10)}px`;s.setAttribute('aria-hidden','true');$('#show').prepend(s)}
 /* projector wall: the newest wishes, scrolling up slowly in a loop */
-let swY=0,swH=0,swRaf=0,swLast=0;const swNew=new Set();
+let swY=0,swH=0,swRaf=0,swLast=0,swPause=false,swHover=false;const swNew=new Set();
 const SOC_SHORT={ig:'IG',fb:'FB',tt:'TikTok'};
 function showCard(r){
  const ic=ICONS[r.icon]?r.icon:'tree',s=r.soc&&typeof r.soc==='object'?r.soc:{};
@@ -1074,7 +1090,7 @@ function renderShowWall(){
  if($('#show').hidden)return;
  const box=$('#sWall .sw-in'),html=sortedRows().slice(0,60).map(showCard).join('');
  $('#swn').textContent=rows.length?`${rows.length} ข้อความ`:'';
- box.innerHTML=`<div class="sw-set">${html||'<p style="color:#fff;opacity:.8">ยังไม่มีคำอวยพร เขียนคำแรกได้เลย!</p>'}</div>`;
+ box.innerHTML=`<div class="sw-set">${html.replace(/<article /g,'<article tabindex="0" role="button" ')||'<p style="color:#fff;opacity:.8">ยังไม่มีคำอวยพร เขียนคำแรกได้เลย!</p>'}</div>`;
  const set=box.firstElementChild,vp=box.parentElement.clientHeight;
  if(!rm&&vp&&set.offsetHeight>vp){box.insertAdjacentHTML('beforeend',`<div class="sw-set" aria-hidden="true">${html}</div>`);swH=box.lastElementChild.offsetTop-set.offsetTop;swY%=swH}
  else{swH=0;swY=0}
@@ -1082,9 +1098,10 @@ function renderShowWall(){
 }
 function swTick(t){
  swRaf=requestAnimationFrame(swTick);const dt=Math.min(100,t-(swLast||t));swLast=t;
- if(!swH||document.hidden)return;
+ if(!swH||document.hidden||swPause||swHover)return;
  swY=(swY+dt*.028)%swH;$('#sWall .sw-in').style.transform=`translateY(${-swY.toFixed(1)}px)`;
 }
+$('#sWall').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')swHover=true});$('#sWall').addEventListener('pointerleave',()=>swHover=false);
 let swRs=0;addEventListener('resize',()=>{clearTimeout(swRs);swRs=setTimeout(renderShowWall,250)});
 function openShow(){
  $('#show').hidden=false;showIdx=0;showQ=[];sHung.fill(null);sNextSlot=0;$('#sTags').replaceChildren();
@@ -1094,12 +1111,28 @@ function openShow(){
  setTimeout(renderShowWall,1200); // again once fullscreen has settled the size
  $('#show').requestFullscreen?.().catch(()=>{});$('#sx').focus();
 }
-function closeShow(){$('#show').hidden=true;document.body.prepend(cv);cancelAnimationFrame(swRaf);clearInterval(showTimer);$('#sDrops').replaceChildren();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#showbtn').focus()}
+function closeShow(){sPopClose();$('#show').hidden=true;document.body.prepend(cv);cancelAnimationFrame(swRaf);clearInterval(showTimer);$('#sDrops').replaceChildren();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#showbtn').focus()}
 function showFresh(list){if($('#show').hidden||!list.length)return;showQ.push(...list);
  for(const r of list)swNew.add(r.id);swY=0;renderShowWall();
  setTimeout(()=>{for(const r of list){swNew.delete(r.id);for(const c of $('#sWall').querySelectorAll('.card.new'))if(c.dataset.id===r.id)c.classList.remove('new')}},20000);showTree();showNext();clearInterval(showTimer);showTimer=setInterval(showNext,7000)}
 $('#showbtn').onclick=openShow;$('#sx').onclick=closeShow;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#show').hidden)closeShow()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#show').hidden){if(!$('#sPop').hidden)sPopClose();else closeShow()}});
+/* projector: tap a card on the wall or a tag on the tree to read it big */
+let sPopT=0,sPopFrom=null;
+function socText(r){const s=r.soc&&typeof r.soc==='object'?r.soc:{};
+ return Object.keys(SOC).filter(k=>typeof s[k]==='string'&&SOC[k].re.test(s[k])).map(k=>SOC_SHORT[k]+' '+(k==='fb'&&s[k].startsWith('profile.php')?'Facebook':'@'+s[k])).join(' · ')}
+function sPopOpen(id,from){
+ const r=rows.find(x=>x.id===id);if(!r)return;
+ const ic=ICONS[r.icon]?r.icon:'tree',soc=socText(r),p=$('#sPop');
+ p.innerHTML=`<article class="card t-${thOf(r)}"><button class="px" type="button" aria-label="ปิด">✕</button>${picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${soc?`<p class="soct">${esc(soc)}</p>`:''}<p class="when">${ago(+r.at||0)}</p></article>`;
+ p.hidden=false;swPause=true;sPopFrom=from||null;p.querySelector('.px').focus();
+ clearTimeout(sPopT);sPopT=setTimeout(sPopClose,30000); // a projector left alone goes back to the show
+}
+function sPopClose(){const p=$('#sPop');if(p.hidden)return;p.hidden=true;p.innerHTML='';swPause=false;clearTimeout(sPopT);if(sPopFrom&&sPopFrom.isConnected)sPopFrom.focus();sPopFrom=null}
+$('#sPop').onclick=e=>{if(e.target===e.currentTarget||e.target.closest('.px'))sPopClose()};
+const sPick=e=>{const c=e.target.closest('[data-id]');if(c)sPopOpen(c.dataset.id,c)};
+$('#sWall').onclick=sPick;$('#sTags').onclick=sPick;
+for(const el of [$('#sWall'),$('#sTags')])el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-id]')){e.preventDefault();sPick(e)}});
 setInterval(()=>{if(rows.length&&!document.querySelector('#wall :focus'))render()},60000);
 
 /* ---------- card image ---------- */
