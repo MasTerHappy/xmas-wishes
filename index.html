@@ -45,6 +45,12 @@ h1 span{display:block;color:var(--gold)}
 @keyframes drop{from{translate:0 -140px;opacity:0}}
 #tags.fade .tag{opacity:0}
 #tags.compact .tag i{-webkit-line-clamp:2}
+.tag .ti{display:block;width:22px;height:22px;margin:-3px auto 3px;color:#f4c34f;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.tag.t-gold .ti,.flytag.t-gold .ti{color:#b3122e}
+.tag .ti svg{display:block;width:100%;height:100%}
+#tags.compact .tag .ti{width:18px;height:18px}
+.flytag .ti{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:4px;color:#f4c34f}
+.flytag .ti svg{display:block;width:100%;height:100%}
 .meter{max-width:320px;width:100%;margin:6px auto 0}
 .mt{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft)}
 .mt span:last-child{color:var(--gold);font-weight:600}
@@ -420,7 +426,24 @@ try{nm.value=localStorage.getItem('wish-name')||''}catch(e){}
 tx.oninput=()=>$('#cc').textContent=tx.value.length+'/300';
 const say=(t,err)=>{msg.textContent=t;msg.className='msg'+(err?' err':'')};
 function draft(){return{name:nm.value.trim().slice(0,40),to:to.value.trim().slice(0,40),msg:tx.value.trim().slice(0,300),icon:pick.icon,theme:pick.theme,at:Date.now()}}
-function valid(w){if(!w.name){say('กรุณาใส่ชื่อของคุณ',1);nm.focus();return false}if(w.msg.length<2){say('เขียนคำอวยพรสักนิดนะ',1);tx.focus();return false}return true}
+/* rude-word filter (same list as Code.gs, which checks again on the server) */
+const RUDE_TH=['ควย','หี','เย็ด','เย้ด','แตด','เงี่ยน','เหี้ย','เหี่ย','เชี่ย','เชี้ย','สัส','ไอ้สัด','อีสัด','ไอสัด','ส้นตีน','มึง','พ่อง','ไอ้สัตว์','อีสัตว์','ไอสัตว์','ระยำ','ชาติหมา','ไอ้เวร','อีเวร','ดอกทอง','กะหรี่','อีดอก','อีตัว','อีแรด','ไอ้ควาย','อีควาย','ไอ้บ้า','อีบ้า','ไอ้โง่','อีโง่','ไอ้ห่า','อีห่า','จัญไร','เสือก','แม่ง','ร่วมเพศ','ขายตัว','ข่มขืน','อวัยวะเพศ','หำ','จู๋','จิ๋ม','หัวนม','น้ำแตก','ชักว่าว','ตูด'];
+const RUDE_EN=['fuck','shit','bitch','asshole','pussy','cunt','porn','bastard','slut','whore','penis','vagina','nigger','nigga','boob'];
+const RUDE_EN_W=['sex','sexy','xxx','dick','fuk','fck','cock','tits','ass','damn','stfu','wtf'];
+const RUDE_OK=['หีบ','สัสดี','หำหั่น','แม่งาน','แม่งู','พ่องาน','ตูดหมึก','scunthorpe','shitake'];
+function isRude(s){
+ let t=String(s||'').normalize('NFKC').toLowerCase().replace(/[​-‍⁠﻿­]/g,'')
+  .replace(/0/g,'o').replace(/@/g,'a').replace(/[1!|]/g,'i').replace(/\$/g,'s').replace(/([a-wyz])\1+/g,'$1');
+ for(const ok of RUDE_OK)t=t.split(ok).join(' ');
+ if(/x{3,}/.test(t))return true;
+ const words=t.replace(/\b([a-z])[^a-z฀-๿]+(?=[a-z]\b)/g,'$1').split(/[^a-z]+/);
+ if(RUDE_EN_W.some(w=>words.includes(w)))return true;
+ const joined=t.replace(/[\s.,\-_*~^`'"+=:;/\\()[\]{}<>?#%&]+/g,'');
+ return RUDE_TH.some(w=>joined.includes(w))||RUDE_EN.some(w=>joined.includes(w));
+}
+function valid(w){if(!w.name){say('กรุณาใส่ชื่อของคุณ',1);nm.focus();return false}if(w.msg.length<2){say('เขียนคำอวยพรสักนิดนะ',1);tx.focus();return false}
+ for(const [v,el] of [[w.name,nm],[w.to,to],[w.msg,tx]])if(isRude(v)){say(ERR.rude,1);el.focus();return false}
+ return true}
 
 /* ---------- store: Google Sheets through Apps Script ---------- */
 let canMod=false,mode='wait',rows=[],seen=new Set(),firstLoad=true;
@@ -436,7 +459,7 @@ function askPin(){pin=(prompt('รหัสผู้ดูแล')||'').trim();t
 if(/admin/.test(location.hash+location.search)&&!pin)askPin();
 canMod=!!pin;
 
-const ERR={rate_limited:'ตอนนี้มีคนส่งเยอะมาก รอสักครู่แล้วลองใหม่นะ',duplicate:'คำอวยพรนี้ถูกแขวนไปแล้ว',full:'ต้นคริสต์มาสเต็มแล้ว',read_only:'ผู้จัดงานปิดการเขียนคำอวยพรชั่วคราว',busy:'ระบบกำลังยุ่ง ลองอีกครั้งในไม่กี่วินาที',invalid:'ข้อมูลไม่ครบ ลองตรวจชื่อและข้อความอีกครั้ง',locked:'ใส่รหัสผู้ดูแลผิดหลายครั้ง ระบบล็อกไว้ 15 นาที',bad_pin:'รหัสผู้ดูแลไม่ถูกต้อง',forbidden:'ลบได้เฉพาะคำอวยพรของตัวเอง',not_found:'ไม่พบคำอวยพรนี้แล้ว'};
+const ERR={rude:'มีคำไม่สุภาพหรือคำสองแง่สองง่าม ช่วยแก้ข้อความก่อนส่งนะ 🙏',rate_limited:'ตอนนี้มีคนส่งเยอะมาก รอสักครู่แล้วลองใหม่นะ',duplicate:'คำอวยพรนี้ถูกแขวนไปแล้ว',full:'ต้นคริสต์มาสเต็มแล้ว',read_only:'ผู้จัดงานปิดการเขียนคำอวยพรชั่วคราว',busy:'ระบบกำลังยุ่ง ลองอีกครั้งในไม่กี่วินาที',invalid:'ข้อมูลไม่ครบ ลองตรวจชื่อและข้อความอีกครั้ง',locked:'ใส่รหัสผู้ดูแลผิดหลายครั้ง ระบบล็อกไว้ 15 นาที',bad_pin:'รหัสผู้ดูแลไม่ถูกต้อง',forbidden:'ลบได้เฉพาะคำอวยพรของตัวเอง',not_found:'ไม่พบคำอวยพรนี้แล้ว'};
 async function api(body){
  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
  let j;try{j=await r.json()}catch(e){throw new Error('net')}
@@ -571,7 +594,7 @@ function renderTree(){
  if(page>=pages)page=0;
  const list=all.slice(page*SLOTS.length,(page+1)*SLOTS.length);
  $('#hint').textContent=!rows.length?'เขียนคำอวยพรแล้วมาแขวนบนต้นไม้นี้กัน':'กดที่ป้ายเพื่ออ่านคำอวยพรเต็ม ๆ'+(pages>1?` · ชุดที่ ${page+1}/${pages} จาก ${rows.length} ข้อความ`:'');
- $('#tags').innerHTML=list.map((r,i)=>`<button type="button" class="tag t-${thOf(r)}${pendingIds.has(r.id)?' pending':isNew(r)?' drop':''}${r.id===openId?' sel':''}" data-id="${esc(r.id)}" data-s="${i}" style="--r:${ROT[i]}deg" aria-label="คำอวยพรจาก ${esc(r.name)}"><i>${esc(r.msg)}</i><b>— ${esc(r.name)}</b></button>`).join('');
+ $('#tags').innerHTML=list.map((r,i)=>`<button type="button" class="tag t-${thOf(r)}${pendingIds.has(r.id)?' pending':isNew(r)?' drop':''}${r.id===openId?' sel':''}" data-id="${esc(r.id)}" data-s="${i}" style="--r:${ROT[i]}deg" aria-label="คำอวยพรจาก ${esc(r.name)}"><span class="ti">${svg(ICONS[r.icon]?r.icon:'tree')}</span><i>${esc(r.msg)}</i><b>— ${esc(r.name)}</b></button>`).join('');
  layoutTags();
  clearInterval(pageTimer);
  if(pages>1)pageTimer=setInterval(()=>{if(hold||openId||pendingIds.size)return;const tg=$('#tags');tg.classList.add('fade');setTimeout(()=>{page=(page+1)%pages;renderTree();tg.classList.remove('fade')},rm?0:400)},8000);
@@ -627,7 +650,7 @@ async function walkHang(w,id){
   let tag=null;for(let i=0;i<30&&!(tag=document.querySelector(`.tag[data-id="${CSS.escape(id)}"]`));i++)await wait(100);
   if(tag){
    const fx=x1+44,fy=gy+6,tx=parseFloat(tag.style.left),ty=parseFloat(tag.style.top);
-   const f=document.createElement('div');f.className='flytag t-'+((THEMES[w.theme])?w.theme:'red');f.textContent=w.name;$('#treebox').append(f);
+   const f=document.createElement('div');f.className='flytag t-'+((THEMES[w.theme])?w.theme:'red');f.innerHTML=`<span class="ti">${svg(ICONS[w.icon]?w.icon:'tree')}</span>${esc(w.name)}`;$('#treebox').append(f);
    wk.className.baseVal='toss empty';
    const fw=f.offsetWidth,mx=(fx+tx)/2,my=Math.min(fy,ty)-70;
    await f.animate([{transform:`translate(${fx-fw/2}px,${fy}px) scale(.6) rotate(-20deg)`},{transform:`translate(${mx-fw/2}px,${my}px) scale(1.1) rotate(200deg)`},{transform:`translate(${tx-fw/2}px,${ty}px) scale(1) rotate(360deg)`}],{duration:1000,easing:'ease-in-out',fill:'forwards'}).finished;
