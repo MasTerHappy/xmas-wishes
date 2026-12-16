@@ -324,6 +324,12 @@ main.band{background:var(--bg2);padding-top:12px}
 .t-night{background:#172a55;color:#fff}
 .t-gold{background:#f4c34f;color:#2a1d05}
 .t-gold button{background:rgba(0,0,0,.1)}
+/* softer, muted card colours on the walls (main page + projector); tree tags keep the bright ones */
+.card.t-red{background:linear-gradient(165deg,#b5535d,#9c4350)}
+.card.t-pine{background:linear-gradient(165deg,#4f8a72,#3f765f)}
+.card.t-night{background:linear-gradient(165deg,#56688f,#45577c)}
+.card.t-gold{background:linear-gradient(165deg,#f3dca0,#e8c97f);color:#3a2a0c}
+.card{box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .card.new{animation:pop .6s ease}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--soft)}
