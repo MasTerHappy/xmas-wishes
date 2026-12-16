@@ -353,7 +353,10 @@ const ICONS={
  gift:{n:'ของขวัญ',d:'<rect x="7" y="20" width="34" height="24" rx="2"/><rect x="5" y="13" width="38" height="8" rx="2"/><rect x="21" y="13" width="6" height="31" fill-opacity=".45"/><path d="M24 13c-6-10-15-6-9 0zM24 13c6-10 15-6 9 0z"/>'},
  snow:{n:'เกล็ดหิมะ',d:'<g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M24 4v40M6.7 14l34.6 20M6.7 34l34.6-20"/><path d="M19 8l5 5 5-5M19 40l5-5 5 5M8 21l7-2-2-7M40 27l-7 2 2 7M8 27l7 2-2 7M40 21l-7-2 2-7"/></g>'},
  fire:{n:'พลุปีใหม่',d:'<circle cx="24" cy="24" r="4"/><g stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M24 4v9M24 35v9M4 24h9M35 24h9M10 10l6 6M32 32l6 6M38 10l-6 6M16 32l-6 6"/></g>'},
- heart:{n:'หัวใจ',d:'<path d="M24 42S5 30 5 17a10 10 0 0 1 19-4 10 10 0 0 1 19 4c0 13-19 25-19 25z"/>'}
+ heart:{n:'หัวใจ',d:'<path d="M24 42S5 30 5 17a10 10 0 0 1 19-4 10 10 0 0 1 19 4c0 13-19 25-19 25z"/>'},
+ bell:{n:'กระดิ่ง',d:'<path d="M24 4a3 3 0 0 1 3 3c7 2 10 8 10 16v9l5 6H6l5-6v-9c0-8 3-14 10-16a3 3 0 0 1 3-3z"/><circle cx="24" cy="42" r="4"/>'},
+ ball:{n:'ลูกบอลประดับ',d:'<rect x="19" y="3" width="10" height="7" rx="1.5"/><circle cx="24" cy="28" r="16"/>'},
+ sq:{n:'สี่เหลี่ยม',d:'<rect x="7" y="7" width="34" height="34" rx="5"/>'}
 };
 const THEMES={red:{n:'แดงแครนเบอร์รี',bg:'#b3122e',bg2:'#7d0b1f',ink:'#ffffff',acc:'#f4c34f'},pine:{n:'เขียวสน',bg:'#1d6b4c',bg2:'#0d3226',ink:'#ffffff',acc:'#f4c34f'},night:{n:'น้ำเงินคืนปีใหม่',bg:'#172a55',bg2:'#0a1430',ink:'#ffffff',acc:'#f4c34f'},gold:{n:'ทองประกาย',bg:'#f4c34f',bg2:'#d99a1e',ink:'#2a1d05',acc:'#b3122e'}};
 Object.setPrototypeOf(ICONS,null);Object.setPrototypeOf(THEMES,null); // so ICONS['constructor'] etc. is undefined
@@ -594,7 +597,10 @@ const SHAPES={
  gift:{d:'M6 34H94V97H6ZM2 23H98V36H2Z',dc:'M44 23h12v74H44zM50 23C38 2 16 6 30 23ZM50 23C62 2 84 6 70 23Z',pad:[.38,.09,.05],hy:'7%',lc:3},
  snow:{d:'M50 1L93 25.5V74.5L50 99L7 74.5V25.5Z',pad:[.14,.12,.16],hy:'1%',lc:3,ic:1},
  fire:{d:burst(12,50,41),pad:[.18,.16,.18],hy:'0%',lc:3,ic:1},
- heart:{d:'M50 97C21 76 2 57 2 33C2 15 15 4 29 4C39 4 46 10 50 19C54 10 61 4 71 4C85 4 98 15 98 33C98 57 79 76 50 97Z',pad:[.21,.16,.28],hy:'19%',lc:2}};
+ heart:{d:'M50 97C21 76 2 57 2 33C2 15 15 4 29 4C39 4 46 10 50 19C54 10 61 4 71 4C85 4 98 15 98 33C98 57 79 76 50 97Z',pad:[.21,.16,.28],hy:'19%',lc:2},
+ bell:{d:'M50 3C54 3 56 6 56 9C71 13 79 27 79 45V66L94 83H6L21 66V45C21 27 29 13 44 9C44 6 46 3 50 3Z',dc:'M39 85A11 11 0 0 0 61 85Z',pad:[.3,.22,.2],hy:'3%',lc:2},
+ ball:{d:'M7 56A43 43 0 1 0 93 56A43 43 0 1 0 7 56Z',dc:'M39 3h22v12H39z',pad:[.3,.17,.15],hy:'0%',lc:3},
+ sq:{d:'M9 4H91Q96 4 96 9V91Q96 96 91 96H9Q4 96 4 91V9Q4 4 9 4Z',pad:[.12,.1,.1],hy:'4%',lc:4,ic:1}};
 Object.setPrototypeOf(SHAPES,null);
 function shapeTag(r){
  const k=SHAPES[r.icon]?r.icon:'tree',s=SHAPES[k],t=THEMES[thOf(r)];
