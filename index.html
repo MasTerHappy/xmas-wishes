@@ -267,6 +267,14 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 #sPop .socl a.sb .lg svg{width:1.4em;height:1.4em}
 #sPop .socl a.sb small{font-size:.75em}
 #sPop .card .when{font-size:.65em;opacity:.7;margin:.5em 0 0}
+#sPop.auto{background:rgba(8,12,40,.45);animation:spotIn .6s ease}
+#sPop.auto .card{animation:spotCard .7s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 0 0 .3em #f4c34f,0 30px 70px rgba(0,0,0,.5),0 0 60px rgba(244,195,79,.45)}
+#sPop.auto .card .pic{max-height:min(52vh,calc(88vh - 12em))}
+#sPop .spot{position:absolute;top:.8em;left:.8em;z-index:2;font:600 .7em Mitr,sans-serif;background:#f4c34f;color:#2a1d05;border-radius:999px;padding:.35em .95em;margin:0;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+#sPop.auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;background:#f4c34f;animation:spotBar 9s linear forwards}
+@keyframes spotIn{from{opacity:0}}
+@keyframes spotCard{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+@keyframes spotBar{from{width:100%}to{width:0}}
 #sPop .px{position:absolute;top:.5em;right:.5em;width:2em;height:2em;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:.9em;cursor:pointer;z-index:1}
 #sTags .tag.t-gold{color:#2a1d05}
 #sTags .tag i{font-size:calc(var(--tw)*.115)}
@@ -342,6 +350,17 @@ dialog{border:0;border-radius:22px;padding:18px;background:#fdf8ee;color:#1d2a24
 dialog::backdrop{background:rgba(5,20,15,.75)}
 dialog img{width:100%;border-radius:14px;display:block}
 dialog p{font-size:14px;margin:10px 0}
+#cdel{max-width:min(420px,92vw);text-align:center;padding:22px 20px 20px}
+#cdel h3{font:600 21px Mitr,sans-serif;margin:2px 0 12px;color:#a50d26}
+#cdm .card{margin:0;text-align:left;box-shadow:none;padding:14px 14px 12px;font-size:15px}
+#cdm .card .pic{max-height:150px;width:calc(100% + 28px);margin:-14px -14px 10px}
+#cdm .card .ic{width:30px;height:30px;display:block;margin:0 auto 6px}
+#cdm .card p{margin:4px 0;font-size:15px;overflow-wrap:anywhere}
+#cdm .card .tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cdw{color:#6a5a4a}
+.cdb{justify-content:center;gap:10px;margin-top:14px}
+#cdel::backdrop{background:rgba(5,20,15,.7);backdrop-filter:blur(3px)}
+#cdel[open]{animation:pop .25s ease}
 footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px;background:var(--bg2)}
 @media(max-width:820px){.hero{grid-template-columns:1fr}.treebox{order:-1}.tree,.treebox .tree{flex:none;height:auto;max-height:600px;min-height:0}}
 @media(max-width:480px){.row,.socg{grid-template-columns:1fr}}
@@ -519,6 +538,15 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px
  </div>
 </dialog>
 
+<dialog id="cdel" aria-labelledby="cdt" aria-describedby="cdw">
+ <h3 id="cdt">ลบคำอวยพรนี้ใช่ไหม?</h3>
+ <div id="cdm"></div>
+ <p id="cdw" class="cdw">ลบแล้วจะกู้คืนไม่ได้ และรูปที่แนบไว้จะถูกลบไปด้วย</p>
+ <div class="acts cdb">
+  <button class="b3" type="button" id="cdno">ยกเลิก</button>
+  <button class="b1" type="button" id="cdyes">ลบเลย</button>
+ </div>
+</dialog>
 <dialog id="dlg">
  <img id="dimg" alt="ตัวอย่างการ์ดอวยพร">
  <div class="acts" style="margin-top:12px;justify-content:center">
@@ -948,7 +976,7 @@ function showPop(id,focus=true,anchor=null){
 function hidePop(){openId=null;$('#pop').hidden=true;for(const o of document.querySelectorAll('.tag.sel'))o.classList.remove('sel')}
 $('#tags').addEventListener('click',e=>{const g=e.target.closest('.tag');if(g)g.dataset.id===openId?hidePop():showPop(g.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)hidePop()});
-document.addEventListener('click',e=>{if(openId&&!e.target.closest('#pop,.tag'))hidePop()});
+document.addEventListener('click',e=>{if(openId&&!e.target.closest('#pop,.tag,#cdel'))hidePop()});
 
 async function act(e){
  const b=e.target.closest('button[data-a]');if(!b)return;
@@ -957,8 +985,19 @@ async function act(e){
  try{
   if(b.dataset.a==='h')await heart(id);
   if(b.dataset.a==='c')openCard(r);
-  if(b.dataset.a==='d'){if(b.dataset.sure){if(openId===id)hidePop();await del(id)}else{b.dataset.sure=1;b.textContent='ยืนยันลบ';setTimeout(()=>{delete b.dataset.sure;b.textContent='ลบ'},3000)}}
+  if(b.dataset.a==='d'&&await askDel(r,b)){if(openId===id)hidePop();await del(id)}
  }catch(err){$('#note').textContent=ERR[err?.code]||'ทำรายการไม่สำเร็จ ลองอีกครั้ง'}
+}
+/* delete confirmation popup: shows the wish being deleted, resolves true only on "ลบเลย" */
+function askDel(r,from){
+ const d=$('#cdel'),ic=ICONS[r.icon]?r.icon:'tree';
+ $('#cdm').innerHTML=`<article class="card t-${thOf(r)}">${picTag(r,400,'pic')||svg(ic,'class="ic"')}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p></article>`;
+ return new Promise(res=>{
+  const done=ok=>{d.onclose=null;if(d.open)d.close();$('#cdm').innerHTML='';if(from?.isConnected)from.focus();res(ok)};
+  $('#cdyes').onclick=()=>done(true);$('#cdno').onclick=()=>done(false);
+  d.onclick=e=>{if(e.target===d)done(false)};d.onclose=()=>done(false); // Esc / backdrop = cancel
+  d.showModal();$('#cdno').focus();
+ });
 }
 $('#wall').onclick=act;$('#pop').onclick=act;
 
@@ -1135,9 +1174,10 @@ function openShow(){
  $('#sDrops').before(cv); // fullscreen only paints the projector, so the snow has to live inside it
  swY=0;renderShowWall();cancelAnimationFrame(swRaf);swLast=0;swRaf=requestAnimationFrame(swTick);
  setTimeout(renderShowWall,1200); // again once fullscreen has settled the size
+ clearInterval(spotTimer);spotBag=[];spotTimer=setInterval(spotNext,SPOT_EVERY);
  $('#show').requestFullscreen?.().catch(()=>{});$('#sx').focus();
 }
-function closeShow(){sPopClose();$('#show').hidden=true;document.body.prepend(cv);cancelAnimationFrame(swRaf);clearInterval(showTimer);$('#sDrops').replaceChildren();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#showbtn').focus()}
+function closeShow(){clearInterval(spotTimer);sPopClose();$('#show').hidden=true;document.body.prepend(cv);cancelAnimationFrame(swRaf);clearInterval(showTimer);$('#sDrops').replaceChildren();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#showbtn').focus()}
 function showFresh(list){if($('#show').hidden||!list.length)return;showQ.push(...list);
  for(const r of list)swNew.add(r.id);swY=0;renderShowWall();
  setTimeout(()=>{for(const r of list){swNew.delete(r.id);for(const c of $('#sWall').querySelectorAll('.card.new'))if(c.dataset.id===r.id)c.classList.remove('new')}},20000);showTree();showNext();clearInterval(showTimer);showTimer=setInterval(showNext,7000)}
@@ -1147,14 +1187,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#show').hidden)
 let sPopT=0,sPopFrom=null;
 function socText(r){const s=r.soc&&typeof r.soc==='object'?r.soc:{};
  return Object.keys(SOC).filter(k=>typeof s[k]==='string'&&SOC[k].re.test(s[k])).map(k=>SOC_SHORT[k]+' '+(k==='fb'&&s[k].startsWith('profile.php')?'Facebook':'@'+s[k])).join(' · ')}
-function sPopOpen(id,from){
+function sPopOpen(id,from,auto){
  const r=rows.find(x=>x.id===id);if(!r)return;
- const ic=ICONS[r.icon]?r.icon:'tree',soc=socText(r),p=$('#sPop');
- p.innerHTML=`<article class="card t-${thOf(r)}"><button class="px" type="button" aria-label="ปิด">✕</button>${picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${socLinks(r)}<p class="when">${ago(+r.at||0)}</p></article>`;
- p.hidden=false;swPause=true;sPopFrom=from||null;p.querySelector('.px').focus();
- clearTimeout(sPopT);sPopT=setTimeout(sPopClose,30000); // a projector left alone goes back to the show
+ const ic=ICONS[r.icon]?r.icon:'tree',p=$('#sPop');
+ p.innerHTML=`<article class="card t-${thOf(r)}"><button class="px" type="button" aria-label="ปิด">✕</button>${auto?'<p class="spot">📸 ภาพจากกำแพงคำอวยพร</p>':''}${picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${socLinks(r)}<p class="when">${ago(+r.at||0)}</p></article>`;
+ p.hidden=false;p.classList.toggle('auto',!!auto);swPause=true;sPopFrom=from||null;
+ if(!auto)p.querySelector('.px').focus(); // the automatic spotlight never steals focus
+ clearTimeout(sPopT);sPopT=setTimeout(sPopClose,auto?SPOT_SHOW:30000); // a projector left alone goes back to the show
 }
-function sPopClose(){const p=$('#sPop');if(p.hidden)return;p.hidden=true;p.innerHTML='';swPause=false;clearTimeout(sPopT);if(sPopFrom&&sPopFrom.isConnected)sPopFrom.focus();sPopFrom=null}
+function sPopClose(){const p=$('#sPop');if(p.hidden)return;p.hidden=true;p.classList.remove('auto');p.innerHTML='';swPause=false;clearTimeout(sPopT);if(sPopFrom&&sPopFrom.isConnected)sPopFrom.focus();sPopFrom=null}
+/* projector photo spotlight: every SPOT_EVERY ms, show a random wish that has a photo, big, for SPOT_SHOW ms */
+const SPOT_EVERY=20000,SPOT_SHOW=9000;let spotTimer=0,spotBag=[];
+function spotNext(){
+ if($('#show').hidden||document.hidden||!$('#sPop').hidden||swHover)return; // never interrupt someone reading
+ const pics=rows.filter(r=>picUrl(r,100));if(!pics.length)return;
+ spotBag=spotBag.filter(id=>pics.some(r=>r.id===id));
+ if(!spotBag.length){spotBag=pics.map(r=>r.id);for(let i=spotBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[spotBag[i],spotBag[j]]=[spotBag[j],spotBag[i]]}} // shuffled round: every photo once before any repeats
+ sPopOpen(spotBag.pop(),null,true);
+}
 $('#sPop').onclick=e=>{if(e.target===e.currentTarget||e.target.closest('.px'))sPopClose()};
 const sPick=e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-id]');if(c)sPopOpen(c.dataset.id,c)};
 $('#sWall').onclick=sPick;$('#sTags').onclick=sPick;
