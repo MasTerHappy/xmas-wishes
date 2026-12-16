@@ -339,6 +339,7 @@ const ICONS={
  heart:{n:'หัวใจ',d:'<path d="M24 42S5 30 5 17a10 10 0 0 1 19-4 10 10 0 0 1 19 4c0 13-19 25-19 25z"/>'}
 };
 const THEMES={red:{n:'แดงแครนเบอร์รี',bg:'#b3122e',bg2:'#7d0b1f',ink:'#ffffff',acc:'#f4c34f'},pine:{n:'เขียวสน',bg:'#1d6b4c',bg2:'#0d3226',ink:'#ffffff',acc:'#f4c34f'},night:{n:'น้ำเงินคืนปีใหม่',bg:'#172a55',bg2:'#0a1430',ink:'#ffffff',acc:'#f4c34f'},gold:{n:'ทองประกาย',bg:'#f4c34f',bg2:'#d99a1e',ink:'#2a1d05',acc:'#b3122e'}};
+Object.setPrototypeOf(ICONS,null);Object.setPrototypeOf(THEMES,null); // so ICONS['constructor'] etc. is undefined
 const svg=(k,extra='')=>`<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" ${extra}>${ICONS[k].d}</svg>`;
 
 let pick={icon:'tree',theme:'red'};
@@ -358,6 +359,7 @@ function lightUp(n){
  $('#mbar').style.width=Math.min(100,n/GOAL*100)+'%';
  $('#mnum').textContent=Math.min(n,GOAL)+'/'+GOAL;
  $('#mtxt').textContent=full?'ไฟต้นคริสต์มาสสว่างเต็มต้นแล้ว!':`อีก ${GOAL-n} คำอวยพร ไฟจะสว่างเต็มต้น`;
+ if(mode==='wait')return;            // nothing loaded yet: don't count the empty first paint
  if(full&&litShown>=0&&litShown<GOAL)fireUntil=Date.now()+7000;
  litShown=n;
 }
@@ -428,13 +430,17 @@ const mineTok=ls.get('wish-mine',{});            // id -> secret token, lets the
 const hearted=new Set(ls.get('wish-hearted',[])); // ids this device already hearted
 const optimistic=new Map();                      // id -> wish not yet returned by the server
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const deleted=new Map();                         // id -> time, hides a just-deleted wish from a poll already in flight
 let pin='';try{pin=sessionStorage.getItem('wish-pin')||''}catch(e){}
-if(/admin/.test(location.hash+location.search)&&!pin){pin=prompt('รหัสผู้ดูแล (ADMIN_PIN)')||'';try{sessionStorage.setItem('wish-pin',pin)}catch(e){}}
+function askPin(){pin=(prompt('รหัสผู้ดูแล')||'').trim();try{pin?sessionStorage.setItem('wish-pin',pin):sessionStorage.removeItem('wish-pin')}catch(e){}canMod=!!pin}
+if(/admin/.test(location.hash+location.search)&&!pin)askPin();
 canMod=!!pin;
 
+const ERR={rate_limited:'ตอนนี้มีคนส่งเยอะมาก รอสักครู่แล้วลองใหม่นะ',duplicate:'คำอวยพรนี้ถูกแขวนไปแล้ว',full:'ต้นคริสต์มาสเต็มแล้ว',read_only:'ผู้จัดงานปิดการเขียนคำอวยพรชั่วคราว',busy:'ระบบกำลังยุ่ง ลองอีกครั้งในไม่กี่วินาที',invalid:'ข้อมูลไม่ครบ ลองตรวจชื่อและข้อความอีกครั้ง',locked:'ใส่รหัสผู้ดูแลผิดหลายครั้ง ระบบล็อกไว้ 15 นาที',bad_pin:'รหัสผู้ดูแลไม่ถูกต้อง',forbidden:'ลบได้เฉพาะคำอวยพรของตัวเอง',not_found:'ไม่พบคำอวยพรนี้แล้ว'};
 async function api(body){
  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
- const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j;
+ let j;try{j=await r.json()}catch(e){throw new Error('net')}
+ if(!j.ok){const e=new Error(j.error||'error');e.code=j.error;throw e}return j;
 }
 let loading=false;
 async function load(){
@@ -442,40 +448,59 @@ async function load(){
  try{
   const r=await fetch(API_URL+'?t='+Date.now());const j=await r.json();
   if(!j.ok)throw new Error('bad');
+  const now=Date.now();for(const [id,t] of deleted)if(now-t>60000)deleted.delete(id);
   const got=new Set(j.wishes.map(w=>w.id));
   for(const id of [...optimistic.keys()])if(got.has(id))optimistic.delete(id);
-  rows=[...optimistic.values(),...j.wishes];mode='live';$('#note').textContent='';render();
+  rows=[...optimistic.values(),...j.wishes.filter(w=>!deleted.has(w.id))];mode='live';
+  $('#note').textContent=j.ro?ERR.read_only:'';render();
  }catch(e){if(mode==='wait')$('#st').textContent='ยังเชื่อมต่อกำแพงไม่ได้ กำลังลองใหม่…'}
  loading=false;
 }
 function boot(){
  if(!live){mode='local';rows=ls.get('wish-local',[]);$('#note').textContent='โหมดตัวอย่าง: ยังไม่ได้ใส่ API_URL คำอวยพรจะอยู่แค่ในเครื่องนี้';render();return}
- load();setInterval(()=>{if(!document.hidden)load()},10000);
+ load();
+ const tick=()=>setTimeout(()=>{if(!document.hidden)load();tick()},15000+Math.random()*5000); // 15-20 s with jitter
+ tick();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
 
+// A post whose answer never arrived is retried with the same id/token, so the server can tell it already has it.
+let lastTry=null;
 async function post(w){
- const id=rid(),token=rid()+rid();
+ const key=w.name+'|'+w.msg;
+ const same=lastTry&&lastTry.key===key;
+ const id=same?lastTry.id:'w'+rid(),token=same?lastTry.token:rid()+rid()+rid();
+ if(mode==='local'){const row={...w,id,hearts:0};if(!rm)pendingIds.add(id);rows=[row,...rows];ls.set('wish-local',rows.slice(0,200));render();return id}
+ lastTry={key,id,token};
+ mineTok[id]=token;ls.set('wish-mine',mineTok);
  if(!rm)pendingIds.add(id);
- const row={...w,id,hearts:0};
- if(mode==='local'){rows=[row,...rows];ls.set('wish-local',rows.slice(0,200));render();return id}
- try{
-  await api({action:'add',id,token,name:w.name,to:w.to,msg:w.msg,icon:w.icon,theme:w.theme});
-  mineTok[id]=token;ls.set('wish-mine',mineTok);
-  optimistic.set(id,row);rows=[row,...rows];render();load();
- }catch(e){pendingIds.delete(id);throw e}
- return id;
+ let j;
+ try{j=await api({action:'add',id,token,name:w.name,to:w.to,msg:w.msg,icon:w.icon,theme:w.theme})}
+ catch(e){pendingIds.delete(id);if(e.code){delete mineTok[id];ls.set('wish-mine',mineTok);lastTry=null}throw e}
+ lastTry=null;
+ let nid=j.id||id;
+ if(nid!==id){delete mineTok[id];mineTok[nid]=token;ls.set('wish-mine',mineTok);pendingIds.delete(id);if(!rm)pendingIds.add(nid)}
+ const row={...w,id:nid,hearts:0};
+ optimistic.set(nid,row);rows=[row,...rows.filter(x=>x.id!==nid)];render();load();
+ return nid;
 }
 async function heart(id){
- const r=rows.find(x=>x.id===id);if(!r||hearted.has(id))return;
- hearted.add(id);ls.set('wish-hearted',[...hearted]);r.hearts=(+r.hearts||0)+1;render();
+ const r0=rows.find(x=>x.id===id);if(!r0||hearted.has(id))return;
+ const bump=d=>{const r=rows.find(x=>x.id===id);if(r)r.hearts=Math.max(0,(+r.hearts||0)+d)};
+ hearted.add(id);ls.set('wish-hearted',[...hearted]);bump(1);render();
  if(mode==='local'){ls.set('wish-local',rows);return}
- try{await api({action:'heart',id})}catch(e){hearted.delete(id);ls.set('wish-hearted',[...hearted]);r.hearts--;render();throw e}
+ try{await api({action:'heart',id})}catch(e){hearted.delete(id);ls.set('wish-hearted',[...hearted]);bump(-1);render();throw e}
 }
 async function del(id){
  if(mode==='local'){rows=rows.filter(x=>x.id!==id);ls.set('wish-local',rows);render();return}
- await api({action:'delete',id,token:mineTok[id]||'',pin});
- optimistic.delete(id);rows=rows.filter(x=>x.id!==id);render();
+ try{await api({action:'delete',id,token:mineTok[id]||'',pin:mineTok[id]?'':pin})}
+ catch(e){
+  if(e.code==='bad_pin'){pin='';canMod=false;try{sessionStorage.removeItem('wish-pin')}catch(_){};render();say(ERR.bad_pin+' เปิดลิงก์ #admin ใหม่เพื่อใส่รหัสอีกครั้ง',1);return}
+  if(e.code==='not_found'){deleted.set(id,Date.now());rows=rows.filter(x=>x.id!==id);render();return}
+  throw e;
+ }
+ delete mineTok[id];ls.set('wish-mine',mineTok);
+ deleted.set(id,Date.now());optimistic.delete(id);rows=rows.filter(x=>x.id!==id);render();
 }
 
 $('#f').onsubmit=async e=>{
@@ -491,14 +516,14 @@ $('#f').onsubmit=async e=>{
   say('แขวนคำอวยพรบนต้นคริสต์มาสแล้ว ขอบคุณที่ส่งความรู้สึกดี ๆ');
   $('#treebox').scrollIntoView({behavior:rm?'auto':'smooth',block:'nearest'});
   walkHang(w,nid);
- }catch(err){say('แขวนไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง',1)}
+ }catch(err){say(ERR[err?.code]||'แขวนไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดแขวนอีกครั้ง',1)}
  btn.disabled=false;
 };
 $('#mk').onclick=()=>{const w=draft();if(valid(w)){say('');openCard(w)}};
 
 /* ---------- wall ---------- */
 function ago(t){const m=Math.floor((Date.now()-t)/6e4);if(m<1)return'เมื่อสักครู่';if(m<60)return m+' นาทีที่แล้ว';const h=Math.floor(m/60);if(h<24)return h+' ชั่วโมงที่แล้ว';return new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short'})}
-function render(){const fresh=rows.filter(isNew);renderWall();renderTree();lightUp(rows.length);showFresh(fresh);rows.forEach(r=>seen.add(r.id));firstLoad=false}
+function render(){const fresh=rows.filter(isNew);renderWall();renderTree();lightUp(rows.length);showFresh(fresh);rows.forEach(r=>seen.add(r.id));if(mode!=='wait')firstLoad=false}
 function renderWall(){
  const wall=$('#wall');
  $('#total').textContent=rows.length?rows.length+' คำอวยพร':'';
@@ -581,7 +606,7 @@ async function act(e){
   if(b.dataset.a==='h')await heart(id);
   if(b.dataset.a==='c')openCard(r);
   if(b.dataset.a==='d'){if(b.dataset.sure){if(openId===id)hidePop();await del(id)}else{b.dataset.sure=1;b.textContent='ยืนยันลบ';setTimeout(()=>{delete b.dataset.sure;b.textContent='ลบ'},3000)}}
- }catch(err){$('#note').textContent='ทำรายการไม่สำเร็จ ลองอีกครั้ง'}
+ }catch(err){$('#note').textContent=ERR[err?.code]||'ทำรายการไม่สำเร็จ ลองอีกครั้ง'}
 }
 $('#wall').onclick=act;$('#pop').onclick=act;
 
