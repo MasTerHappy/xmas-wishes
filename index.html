@@ -256,7 +256,8 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 #sPop{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(8,12,40,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:4vh 4vw}
 #sPop[hidden]{display:none}
 #sPop .card{position:relative;width:min(760px,86vw);max-height:88vh;overflow:auto;margin:0;font-size:clamp(17px,1.5vw,30px);padding:1.3em 1.4em 1.1em;border-radius:24px;box-shadow:0 30px 70px rgba(0,0,0,.5);animation:pop .35s ease}
-#sPop .card .pic{width:calc(100% + 2.8em);margin:-1.3em -1.4em 1em;max-height:52vh;object-fit:cover;border-radius:24px 24px 0 0}
+/* show the whole photo (portrait or landscape), letterboxed on a soft backdrop, never cropped */
+#sPop .card .pic{display:block;width:calc(100% + 2.8em);height:auto;margin:-1.3em -1.4em 1em;max-height:52vh;object-fit:contain;background:radial-gradient(ellipse at center,rgba(255,255,255,.14),rgba(0,0,0,.32));border-radius:24px 24px 0 0}
 #sPop .card .ic{width:2.6em;height:2.6em;display:block;margin:0 auto .4em}
 #sPop .card .to{font-size:.8em}
 #sPop .card .tx{font-size:1.25em;line-height:1.5;margin:.3em 0 .6em}
