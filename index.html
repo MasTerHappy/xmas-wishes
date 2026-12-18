@@ -156,7 +156,24 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);ou
 #camdlg .msg{text-align:center}
 .phprev{position:relative;width:64px;height:64px}
 .phprev[hidden]{display:none}
-.phprev img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:2px solid #d9dfd6;display:block}
+.phprev img,.phprev video{width:100%;height:100%;object-fit:cover;border-radius:12px;border:2px solid #d9dfd6;display:block;background:#000}
+.phprev img[hidden],.phprev video[hidden]{display:none}
+#vf:focus-visible+label.phbtn{outline:3px solid var(--gold);outline-offset:2px}
+/* video wishes: a play button over the cover picture */
+.vw{position:relative}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;display:grid;place-items:center;width:58px;height:58px;min-height:0;padding:0 0 0 4px;border-radius:50%;border:3px solid #fff;background:rgba(165,13,38,.9);color:#fff;font-size:22px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;transition:transform .15s}
+.vplay:hover,.vplay:focus-visible{transform:translate(-50%,-50%) scale(1.1)}
+#sWall .vplay{width:2.2em;height:2.2em;font-size:.8em;border-width:2px;pointer-events:none}
+.tpw{position:relative;z-index:1;display:block;width:fit-content;margin:0 auto 1px;flex:none}
+.tpw .tp{margin:0}
+.tag .tv{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:15px;height:15px;padding-left:1px;border-radius:50%;background:#a50d26;color:#fff;font-size:7px;font-style:normal;border:1.5px solid #fff}
+#vdlg{max-width:min(760px,96vw);padding:10px;background:#0d1a14;color:#fff}
+#vdlg video{display:block;width:100%;max-height:78vh;border-radius:14px;background:#000}
+#vdlg .vx{position:absolute;top:16px;right:16px;z-index:2;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;cursor:pointer}
+#vdc{margin:8px 6px 2px;font:600 16px Mitr,sans-serif}
+#vdc.err{color:#ffb4bd}
+#sSnd{position:absolute;top:70px;right:16px;z-index:30;background:rgba(255,255,255,.14);color:#fff}
+#sSnd[hidden]{display:none}
 .phprev button{position:absolute;top:-8px;right:-8px;min-height:0;width:26px;height:26px;padding:0;font-size:13px;background:#a50d26;color:#fff}
 .socbox{margin-top:12px;border:2px solid #e3e8e0;border-radius:14px;padding:8px 12px;background:#fff}
 .socbox{padding:12px 14px;background:linear-gradient(135deg,#fff,#fff6f8);border-color:#f2d4dc}
@@ -281,7 +298,9 @@ header.band{--skyh:clamp(150px,20vw,260px)}
 #sPop.auto .card{animation:spotCard .7s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 0 0 .3em #f4c34f,0 30px 70px rgba(0,0,0,.5),0 0 60px rgba(244,195,79,.45)}
 #sPop.auto .card .pic{max-height:min(52vh,calc(88vh - 12em))}
 #sPop .spot{position:absolute;top:.8em;left:.8em;z-index:2;font:600 .7em Mitr,sans-serif;background:#f4c34f;color:#2a1d05;border-radius:999px;padding:.35em .95em;margin:0;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-#sPop.auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;background:#f4c34f;animation:spotBar 9s linear forwards}
+#sPop.auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;background:#f4c34f;animation:spotBar var(--spotdur,9s) linear forwards}
+#sPop.auto.wait::after{animation:none;width:0}
+#sPop video.pic{width:calc(100% + 2.8em);background:#000}
 @keyframes spotIn{from{opacity:0}}
 @keyframes spotCard{from{transform:scale(.6) rotate(-4deg);opacity:0}}
 @keyframes spotBar{from{width:100%}to{width:0}}
@@ -341,6 +360,7 @@ main.band{background:var(--bg2);padding-top:12px}
 .card .ft span{margin-right:auto}
 .card button{min-height:38px;padding:0 12px;font-size:14px;background:rgba(255,255,255,.18);color:inherit}
 .card button.on{background:rgba(255,255,255,.4)}
+.card .vplay{min-height:0;padding:0 0 0 4px;font-size:22px;background:rgba(165,13,38,.92);color:#fff}
 .t-red{background:#b3122e;color:#fff}
 .t-pine{background:#1d6b4c;color:#fff}
 .t-night{background:#172a55;color:#fff}
@@ -420,8 +440,10 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px
      <input id="phc" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
      <button type="button" class="phbtn" id="camb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>ถ่ายรูป</button>
      <label class="phbtn" for="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2"/><path d="M4 19l5-6 4 4 3-3 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>แนบรูป</label>
+     <input id="vf" class="vh" type="file" accept="video/*">
+     <label class="phbtn" for="vf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10.5l6-3.5v10l-6-3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>วิดีโอ <small>≤15 วิ</small></label>
      <small class="phopt">(ไม่บังคับ)</small>
-     <div class="phprev" id="phprev" hidden><img id="phimg" alt="รูปที่แนบ"><button type="button" id="phx" aria-label="เอารูปออก">✕</button></div>
+     <div class="phprev" id="phprev" hidden><img id="phimg" alt="รูปที่แนบ"><video id="phvid" muted loop playsinline hidden aria-label="วิดีโอที่แนบ"></video><button type="button" id="phx" aria-label="เอารูปออก">✕</button></div>
     </div>
     <div class="socbox" id="socbox" role="group" aria-labelledby="soch">
      <p class="soch" id="soch">🔗 วาปของฉัน <small>(ไม่บังคับ)</small></p>
@@ -530,6 +552,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px
 
 <div id="show" hidden>
  <button type="button" id="sx">ออกจากโหมดฉาย ✕</button>
+ <button type="button" id="sSnd" aria-pressed="false" hidden>🔇 เปิดเสียงวิดีโอ</button>
  <div class="moon" aria-hidden="true"></div>
  <svg class="sg" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q400 10 800 42T1600 30V120H0Z" fill="#e6f0ea"/><path d="M0 50Q400 10 800 42T1600 30" fill="none" stroke="#fff" stroke-width="5"/></svg>
  <div id="sTree" aria-hidden="true"><div id="sTags"></div></div>
@@ -559,6 +582,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px
   <button class="b1" type="button" id="cdyes">ลบเลย</button>
  </div>
 </dialog>
+<dialog id="vdlg" aria-label="วิดีโอคำอวยพร"><button type="button" class="vx" id="vdx" aria-label="ปิดวิดีโอ">✕</button><video id="vdv" controls playsinline></video><p id="vdc"></p></dialog>
 <dialog id="dlg">
  <img id="dimg" alt="ตัวอย่างการ์ดอวยพร">
  <div class="acts" style="margin-top:12px;justify-content:center">
@@ -676,7 +700,7 @@ tx.oninput=()=>$('#cc').textContent=tx.value.length+'/300';
 const say=(t,err)=>{msg.textContent=t;msg.className='msg'+(err?' err':'')};
 function draft(){
  const soc={};for(const k in SOC){const v=handle(k,SOC[k].el.value);soc[k]=v}
- return{name:nm.value.trim().slice(0,40),to:to.value.trim().slice(0,40),msg:tx.value.trim().slice(0,300),icon:pick.icon,theme:pick.theme,at:Date.now(),soc,photo}}
+ return{name:nm.value.trim().slice(0,40),to:to.value.trim().slice(0,40),msg:tx.value.trim().slice(0,300),icon:pick.icon,theme:pick.theme,at:Date.now(),soc,photo,clip}}
 
 /* ---------- photo: shrink on this device, then send with the wish ---------- */
 let photo=null; // {b64, url}
@@ -695,7 +719,7 @@ async function shrink(f){
   return{url,b64:url.slice(23)};
  }finally{if(tmp)URL.revokeObjectURL(tmp);src.close?.()}
 }
-function setPhoto(p){photo=p;$('#phprev').hidden=!p;if(p)$('#phimg').src=p.url;else $('#phimg').removeAttribute('src')}
+function setPhoto(p,keepClip){if(!keepClip&&clip)setClip(null);photo=p;$('#phprev').hidden=!p;if(p)$('#phimg').src=p.url;else $('#phimg').removeAttribute('src')}
 async function pickFile(inp){
  const f=inp.files[0];inp.value='';if(!f)return;
  if(!/^image\//.test(f.type)){say('เลือกได้เฉพาะไฟล์รูปภาพนะ',1);return}
@@ -705,6 +729,70 @@ async function pickFile(inp){
 }
 ph.onchange=()=>pickFile(ph);$('#phc').onchange=()=>pickFile($('#phc'));
 $('#phx').onclick=()=>setPhoto(null);
+/* ---------- video: re-encoded on this device (first 15 s, longest side 640 px) + a cover picture from ~1 s in ---------- */
+const VID_MAX_S=15;let clip=null,prepping=false; // clip: {b64, mime, url}
+function setClip(c){
+ if(clip&&clip.url&&clip!==c)URL.revokeObjectURL(clip.url);
+ clip=c;const v=$('#phvid');
+ if(c){v.src=c.url;v.hidden=false;$('#phimg').hidden=true;v.play().catch(()=>{})}
+ else{v.pause();v.removeAttribute('src');v.hidden=true;$('#phimg').hidden=false}
+}
+const vErr=code=>Object.assign(new Error(code),{code});
+const once=(el,ev,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(vErr('open')),ms||20000);el.addEventListener(ev,()=>{clearTimeout(t);ok()},{once:true})});
+async function prepVideo(f,onp){
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw vErr('unsupported');
+ const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ if(!mime)throw vErr('unsupported');
+ const url=URL.createObjectURL(f),v=document.createElement('video');
+ v.playsInline=true;v.preload='auto';v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+ document.body.append(v);
+ let ac=null,raf=0,st=null;
+ try{
+  v.src=url;
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(vErr('open'));setTimeout(()=>no(vErr('open')),20000)});
+  if(!v.videoWidth)throw vErr('open');
+  const dur=Math.min(VID_MAX_S,isFinite(v.duration)&&v.duration>0?v.duration:VID_MAX_S);
+  const s=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+  c.width=Math.max(2,Math.round(v.videoWidth*s/2)*2);c.height=Math.max(2,Math.round(v.videoHeight*s/2)*2);
+  const g=c.getContext('2d'),paint=()=>g.drawImage(v,0,0,c.width,c.height);
+  v.currentTime=Math.min(1,dur/3);await once(v,'seeked');paint();
+  const poster=await shrink(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)));
+  v.currentTime=0;await once(v,'seeked');paint();
+  st=c.captureStream(24);
+  // sound goes into the recording only (not out of the speakers)
+  try{ac=new(window.AudioContext||window.webkitAudioContext)();const dst=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(dst);for(const t of dst.stream.getAudioTracks())st.addTrack(t);await ac.resume()}
+  catch(e){v.muted=true}
+  const rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:900000,audioBitsPerSecond:64000});
+  const parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  const stopped=new Promise(ok=>rec.onstop=ok),stop=()=>{v.pause();if(rec.state!=='inactive')rec.stop()};
+  v.onended=stop;
+  rec.start(500);
+  try{await v.play()}catch(e){v.muted=true;await v.play()}
+  const draw=()=>{paint();onp(Math.min(1,v.currentTime/dur));if(v.currentTime>=dur||v.ended){stop();return}raf=requestAnimationFrame(draw)};
+  draw();
+  await stopped;
+  const type=mime.split(';')[0],blob=new Blob(parts,{type});
+  if(blob.size<1000)throw vErr('open');
+  if(blob.size>5.8e6)throw vErr('big');
+  const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
+  return{clip:{b64,mime:type,url:URL.createObjectURL(blob)},poster};
+ }finally{cancelAnimationFrame(raf);v.pause();v.remove();URL.revokeObjectURL(url);st?.getTracks().forEach(t=>t.stop());ac?.close().catch(()=>{})}
+}
+async function pickVideo(inp){
+ const f=inp.files[0];inp.value='';if(!f||prepping)return;
+ if(!/^video\//.test(f.type)&&!/\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name)){say('เลือกได้เฉพาะไฟล์วิดีโอนะ',1);return}
+ if(f.size>400e6){say('วิดีโอใหญ่เกินไป (เกิน 400 MB) ลองคลิปที่สั้นกว่านี้นะ',1);return}
+ const btn=$('#f button[type=submit]');prepping=true;btn.disabled=true;let last=-1;
+ say('กำลังเปิดวิดีโอ…');
+ try{
+  const out=await prepVideo(f,x=>{const n=Math.round(x*100);if(n!==last){last=n;say(`กำลังย่อวิดีโอ… ${n}% (เปิดหน้านี้ค้างไว้ก่อนนะ)`)}});
+  setClip(out.clip);setPhoto(out.poster,true);
+  say('แนบวิดีโอแล้ว 🎬 (ใช้ไม่เกิน 15 วินาทีแรก) กด “โพสต์คำอวยพร” ได้เลย');
+ }catch(e){setClip(null);
+  say(e.code==='unsupported'?'เบราว์เซอร์นี้ย่อวิดีโอไม่ได้ ลองเปิดเว็บด้วย Chrome หรือ Safari รุ่นใหม่นะ':e.code==='big'?'วิดีโอยังใหญ่เกินไปหลังย่อ ลองคลิปที่สั้นลงนะ':'เปิดวิดีโอนี้ไม่ได้ ลองคลิปอื่นหรือถ่ายใหม่นะ',1)}
+ prepping=false;btn.disabled=false;
+}
+$('#vf').onchange=()=>pickVideo($('#vf'));
 /* camera: phones use their own camera app; computers get a live preview here */
 let camStream=null,camFacing='user';
 const camv=$('#camv'),camdlg=$('#camdlg');
@@ -762,6 +850,36 @@ function socLinks(r){
  const s=r.soc&&typeof r.soc==='object'?r.soc:{};
  const a=Object.keys(SOC).filter(k=>typeof s[k]==='string'&&SOC[k].re.test(s[k]));
  return a.length?`<div class="socl">${a.map(k=>`<a class="sb s-${k}" href="${esc(SOC[k].url(s[k]))}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${SOC[k].n} ของ ${esc(r.name)}"><span class="lg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SOC[k].d}</svg></span><span><small>${SOC[k].n}</small><b>${esc(k==='fb'?(s[k].startsWith('profile.php')?'ดูโปรไฟล์':s[k]):'@'+s[k])}</b></span></a>`).join('')}</div>`:''}
+const hasVid=r=>IMG_ID.test(r.vid||'')||/^blob:/.test(r._vid||'');
+/* clips come through the backend (Drive won't play its files on another site); each one is fetched once and kept */
+const vidCache=new Map(); // Drive id -> Promise of a local address
+function vidSrc(r){
+ if(!IMG_ID.test(r.vid||''))return r._vid?Promise.resolve(r._vid):Promise.reject(new Error('none'));
+ let p=vidCache.get(r.vid);
+ if(!p){
+  p=fetch(API_URL+'?vid='+encodeURIComponent(r.vid)).then(x=>x.json()).then(j=>{
+   if(!j.ok||!/^video\/(mp4|webm)$/.test(j.mime||''))throw new Error(j.error||'bad');
+   const bin=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0));return URL.createObjectURL(new Blob([bin],{type:j.mime}))});
+  p.catch(()=>vidCache.delete(r.vid));
+  vidCache.set(r.vid,p);
+  if(vidCache.size>25){const [k,old]=vidCache.entries().next().value;vidCache.delete(k);old.then(u=>URL.revokeObjectURL(u),()=>{})}
+ }
+ return p;
+}
+/* cover picture + play button (a real button on the page; a plain mark on the projector, where the whole card is clickable) */
+const vidWrap=(r,pic,btn)=>pic&&hasVid(r)?`<div class="vw">${pic}${btn?'<button type="button" class="vplay" data-a="v" aria-label="เล่นวิดีโอ">▶</button>':'<span class="vplay" aria-hidden="true">▶</span>'}</div>`:pic;
+let vdTurn=0;
+function vdFail(){$('#vdc').className='err';$('#vdc').textContent='เปิดวิดีโอนี้ไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ'}
+function openVid(r){
+ const d=$('#vdlg'),v=$('#vdv'),c=$('#vdc'),turn=++vdTurn,cap='🎬 '+(r.to?'ถึง '+r.to+' · ':'')+'จาก '+r.name;
+ c.className='';c.textContent='กำลังโหลดวิดีโอ…';
+ v.poster=picUrl(r,1000);d.showModal();
+ vidSrc(r).then(u=>{if(turn!==vdTurn||!d.open)return;c.textContent=cap;v.src=u;v.play().catch(()=>{})},()=>{if(turn===vdTurn&&d.open)vdFail()});
+}
+$('#vdv').addEventListener('error',()=>{if($('#vdv').getAttribute('src'))vdFail()});
+$('#vdx').onclick=()=>$('#vdlg').close();
+$('#vdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)$('#vdlg').close()});
+$('#vdlg').addEventListener('close',()=>{vdTurn++;const v=$('#vdv');v.pause();v.removeAttribute('src');v.load()});
 const picTag=(r,w,cls)=>{const u=picUrl(r,w);return u?`<img class="${cls}" src="${esc(u)}" alt="รูปจาก ${esc(r.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''};
 /* rude-word filter (same list as Code.gs, which checks again on the server) */
 const RUDE_TH=['ควย','หี','เย็ด','เย้ด','แตด','เงี่ยน','เหี้ย','เหี่ย','เชี่ย','เชี้ย','สัส','ไอ้สัด','อีสัด','ไอสัด','ส้นตีน','มึง','พ่อง','ไอ้สัตว์','อีสัตว์','ไอสัตว์','ระยำ','ชาติหมา','ไอ้เวร','อีเวร','ดอกทอง','กะหรี่','อีดอก','อีตัว','อีแรด','ไอ้ควาย','อีควาย','ไอ้บ้า','อีบ้า','ไอ้โง่','อีโง่','ไอ้ห่า','อีห่า','จัญไร','เสือก','แม่ง','ร่วมเพศ','ขายตัว','ข่มขืน','อวัยวะเพศ','หำ','จู๋','จิ๋ม','หัวนม','น้ำแตก','ชักว่าว','ตูด'];
@@ -797,7 +915,7 @@ function askPin(){pin=(prompt('รหัสผู้ดูแล')||'').trim();t
 if(/admin/.test(location.hash+location.search)&&!pin)askPin();
 canMod=!!pin;
 
-const ERR={img_too_big:'รูปใหญ่เกินไป ลองรูปอื่นนะ',bad_img:'ส่งรูปนี้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่นนะ',rude:'มีคำไม่สุภาพหรือคำสองแง่สองง่าม ช่วยแก้ข้อความก่อนส่งนะ 🙏',rate_limited:'ตอนนี้มีคนส่งเยอะมาก รอสักครู่แล้วลองใหม่นะ',duplicate:'คำอวยพรนี้ถูกแขวนไปแล้ว',full:'ต้นคริสต์มาสเต็มแล้ว',read_only:'ผู้จัดงานปิดการเขียนคำอวยพรชั่วคราว',busy:'ระบบกำลังยุ่ง ลองอีกครั้งในไม่กี่วินาที',invalid:'ข้อมูลไม่ครบ ลองตรวจชื่อและข้อความอีกครั้ง',locked:'ใส่รหัสผู้ดูแลผิดหลายครั้ง ระบบล็อกไว้ 15 นาที',bad_pin:'รหัสผู้ดูแลไม่ถูกต้อง',forbidden:'ลบได้เฉพาะคำอวยพรของตัวเอง',not_found:'ไม่พบคำอวยพรนี้แล้ว'};
+const ERR={img_too_big:'รูปใหญ่เกินไป ลองรูปอื่นนะ',vid_too_big:'วิดีโอใหญ่เกินไป ลองคลิปที่สั้นลงนะ',bad_vid:'ส่งวิดีโอนี้ไม่ได้ ลองคลิปอื่นนะ',bad_img:'ส่งรูปนี้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่นนะ',rude:'มีคำไม่สุภาพหรือคำสองแง่สองง่าม ช่วยแก้ข้อความก่อนส่งนะ 🙏',rate_limited:'ตอนนี้มีคนส่งเยอะมาก รอสักครู่แล้วลองใหม่นะ',duplicate:'คำอวยพรนี้ถูกแขวนไปแล้ว',full:'ต้นคริสต์มาสเต็มแล้ว',read_only:'ผู้จัดงานปิดการเขียนคำอวยพรชั่วคราว',busy:'ระบบกำลังยุ่ง ลองอีกครั้งในไม่กี่วินาที',invalid:'ข้อมูลไม่ครบ ลองตรวจชื่อและข้อความอีกครั้ง',locked:'ใส่รหัสผู้ดูแลผิดหลายครั้ง ระบบล็อกไว้ 15 นาที',bad_pin:'รหัสผู้ดูแลไม่ถูกต้อง',forbidden:'ลบได้เฉพาะคำอวยพรของตัวเอง',not_found:'ไม่พบคำอวยพรนี้แล้ว'};
 async function api(body){
  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
  let j;try{j=await r.json()}catch(e){throw new Error('net')}
@@ -832,18 +950,18 @@ async function post(w){
  const same=lastTry&&lastTry.key===key;
  const id=same?lastTry.id:'w'+rid(),token=same?lastTry.token:rid()+rid()+rid();
  const soc={};for(const k in w.soc)if(w.soc[k])soc[k]=w.soc[k];
- const pic=w.photo;w={...w,soc,_pic:pic?pic.url:''};delete w.photo;
+ const pic=w.photo,cl=w.clip;w={...w,soc,_pic:pic?pic.url:'',_vid:cl?cl.url:''};delete w.photo;delete w.clip;
  if(mode==='local'){const row={...w,id,hearts:0};if(!rm)pendingIds.add(id);rows=[row,...rows];ls.set('wish-local',rows.slice(0,200));render();return id}
  lastTry={key,id,token};
  mineTok[id]=token;ls.set('wish-mine',mineTok);
  if(!rm)pendingIds.add(id);
  let j;
- try{j=await api({action:'add',id,token,name:w.name,to:w.to,msg:w.msg,icon:w.icon,theme:w.theme,soc,img:pic?pic.b64:undefined})}
+ try{j=await api({action:'add',id,token,name:w.name,to:w.to,msg:w.msg,icon:w.icon,theme:w.theme,soc,img:pic?pic.b64:undefined,vid:cl?cl.b64:undefined})}
  catch(e){pendingIds.delete(id);if(e.code){delete mineTok[id];ls.set('wish-mine',mineTok);lastTry=null}throw e}
  lastTry=null;
  let nid=j.id||id;
  if(nid!==id){delete mineTok[id];mineTok[nid]=token;ls.set('wish-mine',mineTok);pendingIds.delete(id);if(!rm)pendingIds.add(nid)}
- const row={...w,id:nid,hearts:0,img:IMG_ID.test(j.img||'')?j.img:''};
+ const row={...w,id:nid,hearts:0,img:IMG_ID.test(j.img||'')?j.img:'',vid:IMG_ID.test(j.vid||'')?j.vid:''};
  optimistic.set(nid,row);rows=[row,...rows.filter(x=>x.id!==nid)];render();load();
  return nid;
 }
@@ -871,12 +989,13 @@ $('#f').onsubmit=async e=>{
  let last=0;try{last=+localStorage.getItem('wish-last')||0}catch(e){}
  if(Date.now()-last<15000){say('รอสักครู่ก่อนโพสต์คำอวยพรถัดไปนะ',1);return}
  if(mode==='wait'){say('กำลังเชื่อมต่อกำแพง ลองอีกครั้งในไม่กี่วินาที',1);return}
- const btn=$('#f button[type=submit]');btn.disabled=true;say(w.photo?'กำลังอัปโหลดรูปและส่งคำอวยพร…':'กำลังส่งคำอวยพร…');
+ if(prepping){say('รอให้ย่อวิดีโอเสร็จก่อนนะ',1);return}
+ const btn=$('#f button[type=submit]');btn.disabled=true;say(w.clip?'กำลังอัปโหลดวิดีโอและส่งคำอวยพร… อาจใช้เวลาสักครู่':w.photo?'กำลังอัปโหลดรูปและส่งคำอวยพร…':'กำลังส่งคำอวยพร…');
  try{
   page=0;hidePop();const nid=await post(w);
   try{localStorage.setItem('wish-last',Date.now());localStorage.setItem('wish-name',w.name);
    const s={};for(const k in w.soc)if(w.soc[k])s[k]=w.soc[k];localStorage.setItem('wish-soc',JSON.stringify(s))}catch(e){}
-  tx.value='';to.value='';tx.oninput();setPhoto(null);
+  tx.value='';to.value='';tx.oninput();clip=null;setClip(null);setPhoto(null); // the posted clip's address stays alive for the card just added
   say('โพสต์แล้ว! คำอวยพรของคุณขึ้นบนกำแพงและต้นคริสต์มาสแล้ว ขอบคุณที่ส่งความรู้สึกดี ๆ');
   $('#treebox').scrollIntoView({behavior:rm?'auto':'smooth',block:'nearest'});
   walkHang(w,nid);
@@ -887,7 +1006,7 @@ $('#mk').onclick=()=>{const w=draft();if(valid(w)){say('');openCard(w)}};
 
 /* ---------- wall ---------- */
 function ago(t){const m=Math.floor((Date.now()-t)/6e4);if(m<1)return'เมื่อสักครู่';if(m<60)return m+' นาทีที่แล้ว';const h=Math.floor(m/60);if(h<24)return h+' ชั่วโมงที่แล้ว';return new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short'})}
-function render(){const fresh=rows.filter(isNew);renderWall();renderTree();lightUp(rows.length);if(fresh.length)showFresh(fresh);else renderShowWall();rows.forEach(r=>seen.add(r.id));if(mode!=='wait')firstLoad=false}
+function render(){const fresh=rows.filter(isNew);$('#sSnd').hidden=!rows.some(hasVid);renderWall();renderTree();lightUp(rows.length);if(fresh.length)showFresh(fresh);else renderShowWall();rows.forEach(r=>seen.add(r.id));if(mode!=='wait')firstLoad=false}
 function renderWall(){
  const wall=$('#wall');
  $('#total').textContent=rows.length?rows.length+' คำอวยพร':'';
@@ -900,7 +1019,7 @@ const thOf=r=>THEMES[r.theme]?r.theme:'red';
 const isNew=r=>!firstLoad&&!seen.has(r.id);
 function inner(r){
  const ic=ICONS[r.icon]?r.icon:'tree',h=+r.hearts||0,mine=hearted.has(r.id);
- const pic=picTag(r,1000,'pic');
+ const pic=vidWrap(r,picTag(r,1000,'pic'),true);
  return `${pic||svg(ic,'class="ic"')}
    ${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}
    <p class="tx">${esc(r.msg)}</p>
@@ -940,7 +1059,7 @@ const SHAPES={
 Object.setPrototypeOf(SHAPES,null);
 function shapeTag(r){
  const k=SHAPES[r.icon]?r.icon:'tree',s=SHAPES[k],t=THEMES[thOf(r)];
- const pic=picUrl(r,200),top=pic?`<img class="tp" src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:s.ic?`<span class="ti">${svg(k)}</span>`:'';
+ const pic=picUrl(r,200),top=pic?`<span class="tpw"><img class="tp" src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${hasVid(r)?'<i class="tv">▶</i>':''}</span>`:s.ic?`<span class="ti">${svg(k)}</span>`:'';
  return{style:`--pt:${Math.max(.08,s.pad[0]-(pic?.06:0))};--px:${s.pad[1]};--pb:${s.pad[2]};--hy:${s.hy};--lc:${pic?Math.max(1,s.lc-1):s.lc}`,
   html:`<svg class="shp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${s.d}" fill="${t.bg}"/>${s.dc?`<path class="dc" d="${s.dc}" fill="${t.acc}" opacity=".9"/>`:''}</svg>${top}`}}
 const ROT=[-3,4,-4,3,-2,4,-4,2,-3,3,-2,4,-3];
@@ -988,12 +1107,13 @@ function showPop(id,focus=true,anchor=null){
 function hidePop(){openId=null;$('#pop').hidden=true;for(const o of document.querySelectorAll('.tag.sel'))o.classList.remove('sel')}
 $('#tags').addEventListener('click',e=>{const g=e.target.closest('.tag');if(g)g.dataset.id===openId?hidePop():showPop(g.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)hidePop()});
-document.addEventListener('click',e=>{if(openId&&!e.target.closest('#pop,.tag,#cdel'))hidePop()});
+document.addEventListener('click',e=>{if(openId&&!e.target.closest('#pop,.tag,#cdel,#vdlg'))hidePop()});
 
 async function act(e){
  const b=e.target.closest('button[data-a]');if(!b)return;
  if(b.dataset.a==='x'){const id=openId;hidePop();document.querySelector(`.tag[data-id="${CSS.escape(id||'')}"]`)?.focus();return}
  const id=b.closest('.card').dataset.id,r=rows.find(x=>x.id===id);if(!r)return;
+ if(b.dataset.a==='v'){openVid(r);return}
  try{
   if(b.dataset.a==='h')await heart(id);
   if(b.dataset.a==='c')openCard(r);
@@ -1161,7 +1281,7 @@ let swY=0,swH=0,swRaf=0,swLast=0,swPause=false,swHover=false;const swNew=new Set
 const SOC_SHORT={ig:'IG',fb:'FB',tt:'TikTok'};
 function showCard(r){
  const ic=ICONS[r.icon]?r.icon:'tree';
- return `<article class="card t-${thOf(r)}${swNew.has(r.id)?' new':''}" data-id="${esc(r.id)}">${picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${socLinks(r)}</article>`;
+ return `<article class="card t-${thOf(r)}${swNew.has(r.id)?' new':''}" data-id="${esc(r.id)}">${vidWrap(r,picTag(r,1000,'pic'),false)||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${socLinks(r)}</article>`;
 }
 function renderShowWall(){
  if($('#show').hidden)return;
@@ -1201,13 +1321,37 @@ function socText(r){const s=r.soc&&typeof r.soc==='object'?r.soc:{};
  return Object.keys(SOC).filter(k=>typeof s[k]==='string'&&SOC[k].re.test(s[k])).map(k=>SOC_SHORT[k]+' '+(k==='fb'&&s[k].startsWith('profile.php')?'Facebook':'@'+s[k])).join(' · ')}
 function sPopOpen(id,from,auto){
  const r=rows.find(x=>x.id===id);if(!r)return;
- const ic=ICONS[r.icon]?r.icon:'tree',p=$('#sPop');
- p.innerHTML=`<article class="card t-${thOf(r)}"><button class="px" type="button" aria-label="ปิด">✕</button>${auto?'<p class="spot">📸 ภาพจากกำแพงคำอวยพร</p>':''}${picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${socLinks(r)}<p class="when">${ago(+r.at||0)}</p></article>`;
+ sPopStopVid();
+ const ic=ICONS[r.icon]?r.icon:'tree',p=$('#sPop'),vid=hasVid(r)&&!!picUrl(r,1000);
+ p.innerHTML=`<article class="card t-${thOf(r)}"><button class="px" type="button" aria-label="ปิด">✕</button>${auto?`<p class="spot">${vid?'🎬 วิดีโอจากกำแพงคำอวยพร':'📸 ภาพจากกำแพงคำอวยพร'}</p>`:''}${vid?'<video class="pic" playsinline preload="auto"></video>':picTag(r,1000,'pic')||svg(ic,'class="ic"')}${r.to?`<p class="to">ถึง ${esc(r.to)}</p>`:''}<p class="tx">${esc(r.msg)}</p><p class="by">— ${esc(r.name)}</p>${socLinks(r)}<p class="when">${ago(+r.at||0)}</p></article>`;
+ p.style.removeProperty('--spotdur');p.classList.toggle('wait',!!(auto&&vid)); // a clip's gold bar waits until its length is known
  p.hidden=false;p.classList.toggle('auto',!!auto);swPause=true;sPopFrom=from||null;
  if(!auto)p.querySelector('.px').focus(); // the automatic spotlight never steals focus
- clearTimeout(sPopT);sPopT=setTimeout(sPopClose,auto?SPOT_SHOW:30000); // a projector left alone goes back to the show
+ clearTimeout(sPopT);sPopT=setTimeout(sPopClose,auto?(vid?25000:SPOT_SHOW):30000); // a projector left alone goes back to the show
+ if(vid)sPopVid(p.querySelector('video'),r,auto);
 }
-function sPopClose(){const p=$('#sPop');if(p.hidden)return;p.hidden=true;p.classList.remove('auto');p.innerHTML='';swPause=false;clearTimeout(sPopT);if(sPopFrom&&sPopFrom.isConnected)sPopFrom.focus();sPopFrom=null}
+/* projector video: muted unless the sound button is on; the spotlight closes 1 s after the clip ends */
+let soundOn=false;
+function sPopVid(v,r,auto){
+ const p=$('#sPop'),later=ms=>{clearTimeout(sPopT);sPopT=setTimeout(sPopClose,ms)};
+ v.poster=picUrl(r,1000);v.muted=!soundOn;v.controls=!auto;
+ const fail=()=>{ // can't load or play: show the cover picture like a photo instead
+  if(!v.isConnected)return;
+  const i=document.createElement('img');i.className='pic';i.alt='รูปจาก '+r.name;i.referrerPolicy='no-referrer';i.src=picUrl(r,1000);v.replaceWith(i);
+  if(auto){p.style.setProperty('--spotdur',SPOT_SHOW/1000+'s');p.classList.remove('wait');later(SPOT_SHOW)}
+  v.onerror=null;v.removeAttribute('src');v.load()};
+ v.onloadedmetadata=()=>{if(!auto)return;
+  const d=Math.min(isFinite(v.duration)&&v.duration>0?v.duration:VID_MAX_S,24)+1;
+  p.style.setProperty('--spotdur',d+'s');p.classList.remove('wait');later((d+4)*1000)};
+ v.onerror=()=>{if(v.getAttribute('src'))fail()};
+ v.onended=()=>{if(auto)later(1000)};
+ vidSrc(r).then(u=>{if(!v.isConnected)return;v.src=u;
+  v.play().catch(e=>{if(e.name==='NotAllowedError'&&!v.muted){v.muted=true;v.play().catch(()=>{})}})},fail);
+}
+function sPopStopVid(){const v=$('#sPop video');if(v){v.onerror=null;v.pause();v.removeAttribute('src');v.load()}}
+function sndLabel(){const b=$('#sSnd');b.textContent=soundOn?'🔊 ปิดเสียงวิดีโอ':'🔇 เปิดเสียงวิดีโอ';b.setAttribute('aria-pressed',String(soundOn))}
+$('#sSnd').onclick=()=>{soundOn=!soundOn;sndLabel();const v=$('#sPop video');if(v){v.muted=!soundOn;if(soundOn)v.play().catch(()=>{})}};
+function sPopClose(){const p=$('#sPop');if(p.hidden)return;sPopStopVid();p.hidden=true;p.classList.remove('auto','wait');p.innerHTML='';swPause=false;clearTimeout(sPopT);if(sPopFrom&&sPopFrom.isConnected)sPopFrom.focus();sPopFrom=null}
 /* projector photo spotlight: every SPOT_EVERY ms, show a random wish that has a photo, big, for SPOT_SHOW ms */
 const SPOT_EVERY=20000,SPOT_SHOW=9000;let spotTimer=0,spotBag=[];
 function spotNext(){
@@ -1216,6 +1360,7 @@ function spotNext(){
  spotBag=spotBag.filter(id=>pics.some(r=>r.id===id));
  if(!spotBag.length){spotBag=pics.map(r=>r.id);for(let i=spotBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[spotBag[i],spotBag[j]]=[spotBag[j],spotBag[i]]}} // shuffled round: every photo once before any repeats
  sPopOpen(spotBag.pop(),null,true);
+ const nx=rows.find(r=>r.id===spotBag[spotBag.length-1]);if(nx&&hasVid(nx))vidSrc(nx).catch(()=>{}); // fetch the next clip while this one shows
 }
 $('#sPop').onclick=e=>{if(e.target===e.currentTarget||e.target.closest('.px'))sPopClose()};
 const sPick=e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-id]');if(c)sPopOpen(c.dataset.id,c)};
