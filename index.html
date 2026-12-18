@@ -159,8 +159,17 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);ou
 .phprev img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:2px solid #d9dfd6;display:block}
 .phprev button{position:absolute;top:-8px;right:-8px;min-height:0;width:26px;height:26px;padding:0;font-size:13px;background:#a50d26;color:#fff}
 .socbox{margin-top:12px;border:2px solid #e3e8e0;border-radius:14px;padding:8px 12px;background:#fff}
-.socbox summary{cursor:pointer;font:600 15px Mitr,sans-serif;color:#0d3226}
-.socbox summary small{font:400 13px Sarabun,sans-serif;color:#6a786f}
+.socbox{padding:12px 14px;background:linear-gradient(135deg,#fff,#fff6f8);border-color:#f2d4dc}
+.soch{margin:0;font:600 16px Mitr,sans-serif;color:#0d3226}
+.soch small{font:400 13px Sarabun,sans-serif;color:#6a786f}
+.socsub{margin:2px 0 10px;font-size:13.5px;color:#55635a}
+.socbox label{font-size:14px}
+/* the post button: big, obvious, full width */
+.acts.post{flex-direction:column;align-items:stretch;gap:8px}
+.acts.post .go{min-height:58px;font-size:20px;box-shadow:0 6px 16px rgba(200,16,46,.35)}
+.acts.post .go:hover{transform:translateY(-1px)}
+.acts.post .pv{min-height:42px;font-size:15px;color:#0d3226;border-color:#c9d6cd}
+.gohint{margin:8px 0 0;font-size:13.5px;color:#55635a;text-align:center}
 .socg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .socg input{padding:8px 10px;font-size:15px}
 .sn{font-size:13px;color:#6a786f;margin:6px 0 2px}
@@ -386,7 +395,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px
  <div class="wrap hero">
   <div>
    <h1>เขียนความรู้สึกดี ๆ<span>คริสต์มาสถึงปีใหม่ 2027</span></h1>
-   <p class="lede">ฝากคำอวยพร ขอบคุณ หรือความในใจถึงเพื่อน ครอบครัว และคนในทีม แขวนไว้บนกำแพงให้ทุกคนได้อ่าน และเปิดดูเป็นการ์ดสวย ๆ ได้</p>
+   <p class="lede">ฝากคำอวยพร ขอบคุณ หรือความในใจถึงเพื่อน ครอบครัว และคนในทีม โพสต์ขึ้นกำแพงให้ทุกคนได้อ่าน และเปิดดูเป็นการ์ดสวย ๆ ได้</p>
    <div class="cl" id="cl">นับถอยหลังสู่วันคริสต์มาส</div>
    <div class="count" id="count" aria-live="polite"></div>
 
@@ -414,21 +423,23 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px 40px
      <small class="phopt">(ไม่บังคับ)</small>
      <div class="phprev" id="phprev" hidden><img id="phimg" alt="รูปที่แนบ"><button type="button" id="phx" aria-label="เอารูปออก">✕</button></div>
     </div>
-    <details class="socbox" id="socbox">
-     <summary>วาปของฉัน <small>IG / Facebook / TikTok (ไม่บังคับ)</small></summary>
+    <div class="socbox" id="socbox" role="group" aria-labelledby="soch">
+     <p class="soch" id="soch">🔗 วาปของฉัน <small>(ไม่บังคับ)</small></p>
+     <p class="socsub">ใส่ IG / Facebook / TikTok ไว้ เพื่อนอ่านคำอวยพรแล้วกดตามไปหาคุณได้เลย</p>
      <div class="socg">
       <div><label for="sig">Instagram</label><input id="sig" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username"></div>
       <div><label for="sfb">Facebook</label><input id="sfb" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ชื่อผู้ใช้ หรือวางลิงก์"></div>
       <div><label for="stt">TikTok</label><input id="stt" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username"></div>
      </div>
      <p class="sn">วาปจะแสดงให้ทุกคนที่เปิดเว็บเห็น</p>
-    </details>
+    </div>
     <label id="il">สัญลักษณ์</label><div class="picks big" id="icons" role="group" aria-labelledby="il"></div>
     <label id="tl">สีการ์ด</label><div class="picks" id="themes" role="group" aria-labelledby="tl"></div>
-    <div class="acts">
-     <button class="b1" type="submit">แขวนบนกำแพง</button>
-     <button class="b2" type="button" id="mk">ดูเป็นการ์ด</button>
+    <div class="acts post">
+     <button class="b1 go" type="submit">📮 โพสต์คำอวยพร</button>
+     <button class="b3 pv" type="button" id="mk">👀 ดูตัวอย่างการ์ดก่อน</button>
     </div>
+    <p class="gohint">กด <b>“โพสต์คำอวยพร”</b> แล้วคำอวยพรจะขึ้นบนกำแพงและต้นคริสต์มาสทันที</p>
     <div class="msg" id="msg" role="status"></div>
    </form>
   </div>
@@ -858,7 +869,7 @@ async function del(id){
 $('#f').onsubmit=async e=>{
  e.preventDefault();const w=draft();if(!valid(w))return;
  let last=0;try{last=+localStorage.getItem('wish-last')||0}catch(e){}
- if(Date.now()-last<15000){say('รอสักครู่ก่อนแขวนคำอวยพรถัดไปนะ',1);return}
+ if(Date.now()-last<15000){say('รอสักครู่ก่อนโพสต์คำอวยพรถัดไปนะ',1);return}
  if(mode==='wait'){say('กำลังเชื่อมต่อกำแพง ลองอีกครั้งในไม่กี่วินาที',1);return}
  const btn=$('#f button[type=submit]');btn.disabled=true;say(w.photo?'กำลังอัปโหลดรูปและส่งคำอวยพร…':'กำลังส่งคำอวยพร…');
  try{
@@ -866,10 +877,10 @@ $('#f').onsubmit=async e=>{
   try{localStorage.setItem('wish-last',Date.now());localStorage.setItem('wish-name',w.name);
    const s={};for(const k in w.soc)if(w.soc[k])s[k]=w.soc[k];localStorage.setItem('wish-soc',JSON.stringify(s))}catch(e){}
   tx.value='';to.value='';tx.oninput();setPhoto(null);
-  say('แขวนคำอวยพรบนต้นคริสต์มาสแล้ว ขอบคุณที่ส่งความรู้สึกดี ๆ');
+  say('โพสต์แล้ว! คำอวยพรของคุณขึ้นบนกำแพงและต้นคริสต์มาสแล้ว ขอบคุณที่ส่งความรู้สึกดี ๆ');
   $('#treebox').scrollIntoView({behavior:rm?'auto':'smooth',block:'nearest'});
   walkHang(w,nid);
- }catch(err){say(ERR[err?.code]||'แขวนไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดแขวนอีกครั้ง',1)}
+ }catch(err){say(ERR[err?.code]||'โพสต์ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกด “โพสต์คำอวยพร” อีกครั้ง',1)}
  btn.disabled=false;
 };
 $('#mk').onclick=()=>{const w=draft();if(valid(w)){say('');openCard(w)}};
@@ -881,7 +892,7 @@ function renderWall(){
  const wall=$('#wall');
  $('#total').textContent=rows.length?rows.length+' คำอวยพร':'';
  $('#st').textContent=rows.length?'อ่านความรู้สึกดี ๆ จากทุกคน กดหัวใจให้กำลังใจได้':'';
- if(!rows.length){wall.innerHTML='<div class="empty"><p class="mitr" style="font-size:22px;color:var(--ink)">กำแพงยังว่างอยู่</p><p>เป็นคนแรกที่แขวนคำอวยพรสิ ด้านบนเลย</p></div>';wall.style.columns='auto';return}
+ if(!rows.length){wall.innerHTML='<div class="empty"><p class="mitr" style="font-size:22px;color:var(--ink)">กำแพงยังว่างอยู่</p><p>เป็นคนแรกที่โพสต์คำอวยพรสิ ด้านบนเลย</p></div>';wall.style.columns='auto';return}
  wall.style.columns='';
  wall.innerHTML=rows.map(r=>`<article class="card t-${thOf(r)}${isNew(r)?' new':''}" data-id="${esc(r.id)}">${inner(r)}</article>`).join('');
 }
